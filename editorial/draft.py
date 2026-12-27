@@ -258,9 +258,14 @@ def main():
         existing.append((st, iss, pubd, ptext(p.get("Title"))))
 
     next_issue = (max(issues) + 1) if issues else 1
-    if target in taken_dates and not FORCE:
-        log(f"nothing to do: an issue already targets {target.isoformat()} (FORCE=1 to override)")
+    # An upcoming (>= today) non-discarded issue already exists -> nothing to draft.
+    upcoming = sorted(d for d in taken_dates if d >= today)
+    if upcoming and not FORCE:
+        log(f"nothing to do: upcoming issue already planned for {upcoming[0].isoformat()} (FORCE=1 to override)")
         return 0
+    # Target the next Tuesday that is not already taken (advance week by week).
+    while target in taken_dates:
+        target += timedelta(days=7)
 
     # Spark Capture -> candidates
     sparks = [spark_from_page(p) for p in query_all(SPARKS_DS)]
