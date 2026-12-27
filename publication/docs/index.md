@@ -4,39 +4,69 @@ hide:
   - navigation
 ---
 
+<div class="pa-hero" markdown>
+
 # Your Architectural Guide to Building Effective AI Agents
 
-Welcome to Principia Agentica. In the rapidly evolving ocean of AI, this is your lighthouse—a source of clarity,
-practical wisdom, and in-depth analysis dedicated to the craft of building robust, reliable, and maintainable agentic
-systems. From core principles to production-ready patterns, we're here to illuminate the path.
+<p class="pa-lead">Architecture, governance and verification for AI agents that hold up in production.</p>
 
-<div class="pa-feature" markdown>
-![A plumb line hanging still beside a half-built wall](assets/images/blog/122926/R01S1.png)
-<div markdown>
+</div>
+
+<div class="pa-spotlight" markdown>
+
+<a class="pa-spotlight__media" href="blog/posts/122926-the-agent-isnt-the-product-the-verification-is.md">
+<img src="assets/images/blog/122926/R01S1.png" alt="A plumb line hanging still beside a half-built wall" />
+</a>
+
+<div class="pa-spotlight__body" markdown>
+
 <span class="pa-eyebrow">Latest from the Lab</span>
 
 ## [The agent isn't the product. The verification is. — P01](blog/posts/122926-the-agent-isnt-the-product-the-verification-is.md)
 
-Three tools, one idea: an agent you can't check is a demo. Rustify replays recorded behavior, Cinetic checks the
-export, Jeveration makes drafts cheap — and the value moves to the loop that verifies.
+<p class="pa-spotlight__blurb">Three tools, one idea: an agent you can't check is a demo. Rustify replays recorded behavior, Cinetic checks the export, Jeveration makes drafts cheap — and the value moves to the loop that verifies.</p>
 
 <span class="pa-meta">December 29, 2026 · 9 min read</span>
+
+<a class="pa-readmore" href="blog/posts/122926-the-agent-isnt-the-product-the-verification-is.md">Read the issue →</a>
+
 </div>
 </div>
 
-<div class="pa-more" markdown>
-### More from the Lab
+## More from the Lab
 
-- [The OptiPFair Series #2: Healing the Golden Scar — Hardware-Aware and Data-Driven Pruning](blog/posts/032226-healing-the-golden-scar-optipfair.md) <span class="pa-meta">Mar 22, 2026</span>
-- [The OptiPFair Series #1: Forging the Future with Small Models — An Architectural Analysis with Pere Martra](blog/posts/121525-slms-with-optipfair.md) <span class="pa-meta">Dec 15, 2025</span>
-- [Memory in Agents: Episodic vs. Semantic, and the Hybrid That Works](blog/posts/091925-memory-in-agents.md) <span class="pa-meta">Sep 19, 2025</span>
+<div class="pa-grid">
+
+<a class="pa-card" href="blog/posts/032226-healing-the-golden-scar-optipfair.md">
+<img src="assets/images/blog/032226/optipfair_2.png" alt="" />
+<span class="pa-card__meta">Mar 22, 2026</span>
+<span class="pa-card__title">The OptiPFair Series #2: Healing the Golden Scar — Hardware-Aware and Data-Driven Pruning</span>
+</a>
+
+<a class="pa-card" href="blog/posts/121525-slms-with-optipfair.md">
+<img src="assets/images/blog/121525/pruned.jpeg" alt="" />
+<span class="pa-card__meta">Dec 15, 2025</span>
+<span class="pa-card__title">The OptiPFair Series #1: Forging the Future with Small Models — An Architectural Analysis with Pere Martra</span>
+</a>
+
+<a class="pa-card" href="blog/posts/091925-memory-in-agents.md">
+<img src="assets/images/blog/091925/agent_memory.png" alt="" />
+<span class="pa-card__meta">Sep 19, 2025</span>
+<span class="pa-card__title">Memory in Agents: Episodic vs. Semantic, and the Hybrid That Works</span>
+</a>
+
 </div>
 
-<div class="pa-convo" markdown>
-## Join the Conversation
+<div class="pa-cta" markdown>
 
-This research is a living project, and the most valuable insights come from community discussion. The conversation
-continues on LinkedIn. Follow for updates, share your thoughts, and let's architect the future of AI agents together.
+<div class="pa-cta__text" markdown>
 
-[**Connect with me on LinkedIn**](https://www.linkedin.com/in/matiasquaglia/){.md-button .md-button--primary}
+### Let's build reliable agents together
+
+<p class="pa-cta__line">This research is a living project — the best insights come from the community discussion on LinkedIn.</p>
+
+</div>
+
+[Connect on LinkedIn](https://www.linkedin.com/in/matiasquaglia/){.md-button .md-button--primary .pa-cta__button}
+
 </div>

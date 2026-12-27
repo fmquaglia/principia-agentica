@@ -305,7 +305,7 @@
 }
 
 /* ============================================================
-   Home — featured post card + clean archive list
+   Home — editorial hero, spotlight issue, visual card grid, CTA
    ============================================================ */
 .pa-eyebrow {
   display: inline-block;
@@ -322,90 +322,162 @@
   color: #5a6b7d;
   white-space: nowrap;
 }
-.pa-feature {
-  display: grid;
-  grid-template-columns: minmax(200px, 320px) 1fr;
-  gap: 1.8rem;
-  align-items: center;
-  margin: 2.2rem 0 1.5rem;
-  padding: 1.4rem;
-  border: 1px solid var(--pa-rule);
-  border-radius: 14px;
-  background: #FFFFFF;
+
+/* Hero: short manifesto line; the spotlight below is the protagonist */
+.pa-hero { margin-bottom: 2.6rem; }
+.pa-hero h1 {
+  font-size: clamp(1.8rem, 1.4rem + 1.5vw, 2.3rem);
+  line-height: 1.1;
+  margin: 0.1em 0 0.35em;
 }
-.pa-feature img {
+.pa-lead {
+  font-family: var(--pa-serif);
+  font-style: italic;
+  font-size: var(--pa-fs-lead);
+  line-height: 1.45;
+  color: #4a5a6c;
   margin: 0;
-  border: none;
-  border-radius: 10px;
 }
-.pa-feature h2 {
-  margin: 0.35em 0 0.45em;
+
+/* Spotlight: latest issue, asymmetric image / text, no card box */
+.pa-spotlight {
+  display: grid;
+  grid-template-columns: 1.3fr 1fr;
+  gap: 2rem;
+  align-items: center;
+  margin: 0 0 3rem;
+}
+.md-typeset a.pa-spotlight__media { display: block; text-decoration: none; }
+.pa-spotlight__media img {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin: 0;
+  border-radius: 14px;
+  border: 1px solid var(--pa-rule);
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+}
+.pa-spotlight__body .pa-eyebrow { display: block; margin-bottom: 0.35rem; }
+.pa-spotlight h2 {
+  font-size: clamp(1.55rem, 1.1rem + 1.5vw, 2.1rem);
+  line-height: 1.12;
+  margin: 0 0 0.45em;
   padding: 0;
   border: none;
-  font-size: var(--pa-fs-h2);
 }
-.pa-feature h2::after { display: none; }
-.pa-feature h2 a { text-decoration: none; }
-.pa-feature p { margin-block: 0.3em 0.6em; }
-
-.pa-more { margin: 1.5rem 0; }
-.pa-more h3 {
-  font-family: var(--pa-serif);
-  color: var(--pa-ink);
-  font-size: var(--pa-fs-h3);
-  margin: 0 0 0.4em;
+.pa-spotlight h2::after { display: none; }
+.md-typeset .pa-spotlight h2 a { text-decoration: none; }
+.md-typeset .pa-spotlight h2 a:hover { color: var(--pa-gold-deep); }
+.pa-spotlight__blurb {
+  font-size: var(--pa-fs-body);
+  line-height: 1.55;
+  color: var(--md-default-fg-color--light);
+  margin: 0 0 0.9rem;
 }
-.pa-more ul {
-  list-style: none;
-  padding-left: 0 !important;
-  padding-inline-start: 0 !important;
-  margin: 0 !important;
-  margin-inline-start: 0 !important;
-}
-.pa-more li {
-  display: flex;
-  justify-content: space-between;
-  align-items: baseline;
-  gap: 1rem;
-  padding: 0.7em 0;
-  margin: 0 !important;
-  margin-inline-start: 0 !important;
-  border-bottom: 1px solid var(--pa-rule);
-}
-.pa-more li a {
-  text-decoration: none;
+.pa-spotlight .pa-meta { display: block; margin-bottom: 0.9rem; }
+.md-typeset a.pa-readmore {
   font-family: var(--pa-sans);
-  font-size: var(--pa-fs-sm);
-  font-weight: 500;
+  font-size: var(--pa-fs-2xs);
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  text-decoration: none;
+  color: var(--pa-gold-deep);
 }
-.pa-more li a:hover { color: var(--pa-gold-deep); }
+.md-typeset a.pa-readmore:hover { color: var(--pa-gold); }
 
-.pa-convo { margin-top: 2.4rem; }
-.pa-convo h2 { margin-top: 0; }
+/* More from the Lab: three visual cards */
+.pa-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1.6rem;
+  margin: 0.8rem 0 3rem;
+}
+.md-typeset a.pa-card {
+  display: flex;
+  flex-direction: column;
+  text-decoration: none;
+  color: inherit;
+}
+.pa-card img {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin: 0 0 0.8rem;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+  border-radius: 12px;
+  border: 1px solid var(--pa-rule);
+}
+.pa-card__meta {
+  font-family: var(--pa-sans);
+  font-size: var(--pa-fs-2xs);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #6b7a8a;
+  margin-bottom: 0.25rem;
+}
+.pa-card__title {
+  font-family: var(--pa-serif);
+  font-weight: 600;
+  font-size: var(--pa-fs-h3);
+  line-height: 1.22;
+  letter-spacing: -0.01em;
+  color: var(--pa-ink);
+}
+.pa-card:hover .pa-card__title { color: var(--pa-gold-deep); }
+
+/* Closing invitation */
+.pa-cta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem 2rem;
+  margin: 0;
+  padding: 1.8rem 2rem;
+  border-radius: 16px;
+  border: 1px solid var(--pa-rule);
+  background: rgba(201, 161, 70, 0.08);
+}
+.pa-cta h3 {
+  margin: 0 0 0.25rem;
+  font-size: 1.45rem;
+  border: none;
+  padding: 0;
+}
+.pa-cta__line { margin: 0; color: var(--md-default-fg-color--light); }
+.md-typeset .pa-cta .pa-cta__button {
+  background: var(--pa-gold);
+  border-color: var(--pa-gold);
+  color: #14213a;
+  font-family: var(--pa-sans);
+  font-weight: 600;
+}
+.md-typeset .pa-cta .pa-cta__button:hover {
+  background: #d9b45c;
+  border-color: #d9b45c;
+  color: #14213a;
+}
 
 @media (max-width: 60em) {
-  .pa-feature { grid-template-columns: 1fr; gap: 1rem; }
-  .pa-more li { flex-direction: column; gap: 0.2em; }
+  .pa-spotlight { grid-template-columns: 1fr; gap: 1.2rem; }
+  .pa-grid { grid-template-columns: 1fr 1fr; }
+}
+@media (max-width: 40em) {
+  .pa-grid { grid-template-columns: 1fr; }
 }
 
 /* Dark scheme home surfaces */
-[data-md-color-scheme="pa_dark"] .pa-feature {
-  background: #0F2742;
-  border-color: #1c3a5e;
-}
-[data-md-color-scheme="pa_dark"] .pa-feature h2,
-[data-md-color-scheme="pa_dark"] .pa-more h3 {
-  color: #FFFFFF;
-}
-[data-md-color-scheme="pa_dark"] .pa-meta {
-  color: #8fa3b8;
-}
-[data-md-color-scheme="pa_dark"] .pa-more li {
-  border-bottom-color: #1c3a5e;
-}
-[data-md-color-scheme="pa_dark"] .pa-eyebrow {
-  color: var(--pa-gold);
-}
+[data-md-color-scheme="pa_dark"] .pa-lead { color: #9fb3c8; }
+[data-md-color-scheme="pa_dark"] .pa-meta { color: #8fa3b8; }
+[data-md-color-scheme="pa_dark"] .pa-eyebrow { color: var(--pa-gold); }
+[data-md-color-scheme="pa_dark"] .pa-card__title { color: #FFFFFF; }
+[data-md-color-scheme="pa_dark"] .pa-card__meta { color: #8fa3b8; }
+[data-md-color-scheme="pa_dark"] .pa-card:hover .pa-card__title { color: var(--pa-gold); }
+[data-md-color-scheme="pa_dark"] .md-typeset a.pa-readmore { color: var(--pa-gold); }
+[data-md-color-scheme="pa_dark"] .pa-cta { border-color: #1c3a5e; }
 
 /* Accessibility: focus indicator contrast (SC 1.4.11 / 2.4.7).
    Gold on paper is only 2.3:1; use ink in light, gold in dark (6.9:1). */
