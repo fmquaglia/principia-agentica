@@ -15,14 +15,14 @@ theme:
     - media: "(prefers-color-scheme: light)"
       scheme: pa_light
       toggle:
-        icon: material/weather-sunny
+        icon: material/weather-night
         name: Switch to dark mode
 
     # Palette toggle for dark mode
     - media: "(prefers-color-scheme: dark)"
       scheme: pa_dark
       toggle:
-        icon: material/weather-night
+        icon: material/weather-sunny
         name: Switch to light mode
   features:
     - search-suggest

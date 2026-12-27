@@ -480,13 +480,15 @@ input[id^="__palette"]:focus-visible + label {
     background: rgba(255, 255, 255, 0.22);
   }
   /* Opened: a floating search box over the page (checkbox #__search drives it) */
+  /* Opened: a compact search popover anchored under the magnifier,
+     right-aligned to the content edge (not a page-wide modal). */
   #__search:checked ~ .md-header .md-search {
     display: block;
     position: fixed;
-    top: 104px;
-    left: max(1rem, calc(50% - 20rem));
-    right: auto;
-    width: min(40rem, calc(100vw - 2rem));
+    top: 100px;
+    left: auto;
+    right: max(var(--pa-pad), calc((100% - var(--pa-grid)) / 2 + var(--pa-pad)));
+    width: min(22rem, calc(100vw - 2rem));
     height: auto;
     padding-top: 0;
     z-index: 5;
@@ -496,32 +498,53 @@ input[id^="__palette"]:focus-visible + label {
     top: 0;
     padding-top: 0;
     width: 100%;
-    height: 3rem;
+    height: 2.9rem;
   }
   #__search:checked ~ .md-header .md-search__form {
-    height: 3rem;
+    display: flex;
+    align-items: center;
+    height: 2.9rem;
     margin-top: 0;
+    padding: 0;
     border-radius: 10px;
-    background: #FFFFFF;
+    background: var(--md-default-bg-color);
     box-shadow: 0 12px 32px rgba(6, 16, 30, 0.28);
   }
   #__search:checked ~ .md-header .md-search__input {
-    color: var(--pa-ink);
+    color: var(--md-typeset-color);
     font-size: var(--pa-fs-body);
+    height: 100%;
+    padding: 0 2.6rem 0 2.7rem;
   }
   #__search:checked ~ .md-header .md-search__input::placeholder {
     color: #6b7a8a;
     opacity: 1;
   }
+  [data-md-color-scheme="pa_dark"] #__search:checked ~ .md-header .md-search__input::placeholder {
+    color: #8fa3b8;
+  }
+  /* centre the magnifier and the clear button in the box */
   #__search:checked ~ .md-header .md-search__icon {
-    color: var(--pa-ink);
+    color: var(--md-typeset-color);
+    top: 50%;
+    margin: 0;
+    transform: translateY(-50%);
+  }
+  #__search:checked ~ .md-header .md-search__form > .md-search__icon {
+    left: 0.85rem;
+  }
+  #__search:checked ~ .md-header .md-search__options {
+    top: 50%;
+    right: 0.55rem;
+    transform: translateY(-50%);
   }
   #__search:checked ~ .md-header .md-search__inner:has(.md-search__input:placeholder-shown) .md-search__output {
     display: none;
   }
   #__search:checked ~ .md-header .md-search__output {
-    top: calc(3rem + 0.3rem);
-    width: 100%;
+    top: calc(2.9rem + 0.3rem);
+    right: 0;
+    width: min(30rem, calc(100vw - 2rem));
     border-radius: 10px;
     box-shadow: 0 12px 32px rgba(6, 16, 30, 0.22);
   }
