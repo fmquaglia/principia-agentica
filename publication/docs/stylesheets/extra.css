@@ -1168,3 +1168,20 @@ article.md-content__inner:has(> nav.md-tags) > .pa-issue { order: 0 !important; 
     transition: none;
   }
 }
+
+/* Back to top: a high-contrast gold pill in both schemes (the default wore
+   the page background colour, so in dark mode it was white text floating
+   over the article without any visible pill) */
+.md-top {
+  background: var(--pa-gold);
+  color: #14213a;
+  border-radius: 999px;
+  padding: 0.4em 0.95em;
+  font-weight: 600;
+  box-shadow: 0 8px 22px rgba(4, 12, 24, 0.28), 0 0 0 1px rgba(20, 33, 58, 0.12);
+}
+.md-top:hover,
+.md-top:focus-visible {
+  background: #d9b45c;
+  color: #14213a;
+}
