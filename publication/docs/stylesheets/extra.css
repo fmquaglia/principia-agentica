@@ -804,7 +804,7 @@ article.md-content__inner:has(> nav.md-tags) > p:has(+ h2) {
     grid-template-columns: 1fr 1fr;
     column-gap: 2.4rem;
     row-gap: 1.6rem;
-    align-items: start;
+    align-items: stretch;
   }
   .md-content__inner:has(> .md-post--excerpt) > header,
   .md-content__inner:has(> .md-post--excerpt) > .md-post--excerpt:first-of-type,
@@ -822,15 +822,16 @@ article.md-content__inner:has(> nav.md-tags) > p:has(+ h2) {
     display: contents;
   }
   .md-post--excerpt:not(:first-of-type) .md-post__header {
-    order: 2;
+    order: 1;
   }
   .md-post--excerpt:not(:first-of-type) .md-post__content > h2 {
-    order: 3;
+    order: 2;
+    flex: 1 0 auto;
     font-size: var(--pa-fs-h3);
     line-height: 1.22;
   }
   .md-post--excerpt:not(:first-of-type) .md-post__content > p:has(img) {
-    order: 1;
+    order: 3;
     display: block;
     margin: 0 0 0.9rem;
   }
