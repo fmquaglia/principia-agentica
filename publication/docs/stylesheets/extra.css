@@ -194,15 +194,23 @@
   margin-bottom: 0.45em;
 }
 
-/* Tags: refined outline pills */
+/* Tags: quiet editorial category line (never a pill — these are labels, not buttons) */
 .md-typeset .md-tag {
-  background: transparent;
-  border: 1px solid #2e4d6e;
-  color: var(--pa-ink);
-  border-radius: 999px;
-  font-size: 0.72rem;
-  font-weight: 500;
-  letter-spacing: 0.02em;
+  background: none;
+  border: none;
+  padding: 0;
+  border-radius: 0;
+  color: #4a5a6c;
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+}
+.md-typeset .md-tag + .md-tag::before {
+  content: "·";
+  margin: 0 0.55em;
+  color: var(--pa-gold);
+  font-weight: 700;
 }
 
 /* Inline code + code blocks: JetBrains Mono, soft paper */
@@ -256,12 +264,12 @@
 [data-md-color-scheme="pa_dark"] .md-typeset img {
   border-color: #1c3a5e;
 }
-/* Dark scheme: tags need a light background for contrast (dark text was invisible) */
+/* Dark scheme: tags are a quiet category line, so keep them readable light text */
 [data-md-color-scheme="pa_dark"] .md-typeset .md-tag,
 [data-md-color-scheme="pa_dark"] .md-tag {
-  background: #E4E1D8;
-  color: #112D51;
-  border-color: #E4E1D8;
+  background: none;
+  color: #9fb3c8;
+  border: none;
 }
 
 /* ============================================================
@@ -385,7 +393,46 @@ input[id^="__palette"]:focus-visible + label {
 }
 
 /* ============================================================
-   Refinement pass (frontend-design): atmosphere, motion, serif body
+   Header title: always the site name (Material swaps to the page
+   title on scroll, which reads inconsistently across pages).
+   ============================================================ */
+.md-header__topic:first-child {
+  opacity: 1 !important;
+  transform: none !important;
+  pointer-events: none;
+}
+.md-header__topic[data-md-component="header-topic"] {
+  display: none !important;
+}
+
+/* ============================================================
+   Article header: title first, tags below it (aligned with the
+   title line, not pushed above it). They are labels, not nav.
+   ============================================================ */
+article.md-content__inner:has(> nav.md-tags) {
+  display: flex;
+  flex-direction: column;
+}
+article.md-content__inner:has(> nav.md-tags) > nav.md-tags {
+  order: 2;
+  margin: 0 0 1.4em;
+  align-self: flex-start;
+}
+article.md-content__inner:has(> nav.md-tags) > h1 {
+  order: 1;
+}
+article.md-content__inner:has(> nav.md-tags) > :not(h1):not(nav.md-tags) {
+  order: 3;
+}
+/* Flex items don't collapse margins: keep the h2 rhythm it had in flow */
+article.md-content__inner:has(> nav.md-tags) > h2 {
+  margin-top: 1.3em;
+}
+article.md-content__inner:has(> nav.md-tags) > p:has(+ h2) {
+  margin-bottom: 0;
+}
+
+/* Reflection pass (frontend-design): atmosphere, motion, serif body
    ============================================================ */
 /* Editorial serif body reads a touch smaller; give it air */
 .md-typeset {
