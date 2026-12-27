@@ -10,6 +10,10 @@ on:
     - cron: "0 3 * * *"
   workflow_dispatch:
 
+# Least privilege: the workflow only needs to read the repo.
+permissions:
+  contents: read
+
 concurrency:
   group: publish-site
   cancel-in-progress: false
@@ -18,10 +22,9 @@ jobs:
   publish:
     runs-on: ubuntu-latest
     env:
-      SSH_USER: ${{ secrets.SSH_USER }}
-      SITE_HOST: ${{ secrets.SITE_HOST }}
-      SITE_PATH: ${{ secrets.SITE_PATH }}
-      SSHPASS: ${{ secrets.SSHPASS }}
+      # Boolean only (never a secret value): lets the deploy step skip
+      # cleanly when the repository secrets have not been configured yet.
+      DEPLOY_ENABLED: ${{ secrets.SSHPASS != '' }}
     steps:
       - uses: actions/checkout@v4
 
@@ -36,8 +39,15 @@ jobs:
         working-directory: publication
         run: mkdocs build
 
+      # Secrets are scoped to this single step: the install/build steps
+      # (including hooks.py) never see them in their environment.
       - name: Deploy to the site host (scp)
-        if: env.SITE_HOST != ''
+        if: env.DEPLOY_ENABLED == 'true'
+        env:
+          SSH_USER: ${{ secrets.SSH_USER }}
+          SITE_HOST: ${{ secrets.SITE_HOST }}
+          SITE_PATH: ${{ secrets.SITE_PATH }}
+          SSHPASS: ${{ secrets.SSHPASS }}
         working-directory: publication
         run: |
           sudo apt-get update -qq
