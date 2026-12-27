@@ -447,6 +447,21 @@
   border: none;
   padding: 0;
 }
+.pa-cta__text {
+  flex: 1 1 20rem;
+  min-width: 0;
+}
+.md-typeset .pa-cta .pa-cta__button {
+  flex: 0 0 auto;
+}
+.md-typeset .pa-cta > p {
+  margin: 0;
+  flex: 0 0 auto;
+}
+.md-typeset .pa-cta .pa-cta__button {
+  white-space: nowrap;
+  padding: 0.55em 1.1em;
+}
 .pa-cta__line { margin: 0; color: var(--md-default-fg-color--light); }
 .md-typeset .pa-cta .pa-cta__button {
   background: var(--pa-gold);
