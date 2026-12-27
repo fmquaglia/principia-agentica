@@ -4,33 +4,56 @@ hide:
   - navigation
 ---
 
+<div class="pa-hero" markdown>
+
 # Start a Conversation
 
-Thank you for your interest in Principia Agentica. I believe the best work happens through collaboration and open
-dialogue. Here are the best ways to connect.
+<p class="pa-lead">The best work happens through open dialogue. Choose the channel that fits.</p>
 
-## For Professional Inquiries
+</div>
 
-I am always open to discussing opportunities that align with the mission of this project. I would be delighted to hear
-from you regarding:
+<div class="pa-cols" markdown>
 
-* **Consulting opportunities** on AI agent architecture and strategy.
-* **Invitations to speak** at conferences or on podcasts.
-* **Feedback or suggestions** for the research published here.
+<div class="pa-panel" markdown>
 
-For these matters, please feel free to reach out directly via email:
+<span class="pa-eyebrow">Consulting &amp; Speaking</span>
 
-**[hello@fabricio.cloud](mailto:hello@fabricio.cloud)** or connect on **[LinkedIn](https://www.linkedin.com/in/matiasquaglia/)**
+### Professional Inquiries
 
-## For Technical Questions & Community Discussion
+<p class="pa-panel__line">Production AI agent architecture &amp; verification.</p>
 
-The spirit of this project is to learn and build in public. If you have a technical question, a suggestion for a code
-improvement, or want to discuss a specific pattern or framework, I strongly encourage you to do so on our GitHub
-repository.
+- **Consulting** on AI agent architecture and strategy.
+- **Invitations to speak** at conferences or podcasts.
+- **Feedback** on the research published here.
 
-This ensures that the conversation and the knowledge are shared with the entire community.
+<div class="pa-actions" markdown>
 
-* **[Open an Issue on GitHub](https://github.com/fmquaglia/principia-agentica/issues)**
-* **[Start a Discussion on GitHub](https://github.com/fmquaglia/principia-agentica/discussions)**
+[Email Fabricio](mailto:hello@fabricio.cloud){.md-button .md-button--primary}
+[Connect on LinkedIn](https://www.linkedin.com/in/matiasquaglia/){.md-button}
 
-I look forward to hearing from you and building the future of AI together.
+</div>
+
+</div>
+
+<div class="pa-panel" markdown>
+
+<span class="pa-eyebrow">Open Source</span>
+
+### Technical &amp; Community
+
+<p class="pa-panel__line">Built in public — questions, improvements and pattern discussions happen in the open, on GitHub.</p>
+
+- **Technical questions** about a pattern or framework.
+- **Bug reports** and code improvements.
+- **Topic proposals** for a new series or deep dive.
+
+<div class="pa-actions" markdown>
+
+[Open an Issue](https://github.com/fmquaglia/principia-agentica/issues){.md-button .md-button--primary}
+[Start a Discussion](https://github.com/fmquaglia/principia-agentica/discussions){.md-button}
+
+</div>
+
+</div>
+
+</div>

@@ -956,3 +956,77 @@ article.md-content__inner:has(> nav.md-tags) > p:has(+ h2) {
 [data-md-color-scheme="pa_dark"] .md-post--excerpt .md-post__meta {
   color: #8fa3b8;
 }
+
+/* ============================================================
+   Collaborate — two-channel layout (cards + CTAs)
+   ============================================================ */
+.pa-cols {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1.6rem;
+  margin: 2.4rem 0 0;
+  align-items: stretch;
+}
+.pa-panel {
+  display: flex;
+  flex-direction: column;
+  padding: 1.7rem 1.9rem;
+  border-radius: 16px;
+  border: 1px solid var(--pa-rule);
+  background: rgba(201, 161, 70, 0.07);
+}
+.pa-panel .pa-eyebrow { display: block; margin-bottom: 0.5rem; }
+.pa-panel h3 {
+  margin: 0 0 0.4em;
+  font-size: 1.45rem;
+  line-height: 1.15;
+  padding: 0;
+  border: none;
+}
+.pa-panel__line { margin: 0 0 0.8rem; color: var(--md-default-fg-color--light); }
+.pa-panel ul { margin: 0 0 1.1rem; padding-left: 1.1rem; }
+.pa-panel li { margin-bottom: 0.35em; }
+.pa-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  margin-top: auto;
+}
+.md-typeset .pa-actions .md-button {
+  margin: 0;
+  padding: 0.55em 1.1em;
+  border-radius: 8px;
+  font-family: var(--pa-sans);
+  font-size: var(--pa-fs-xs);
+  font-weight: 600;
+  text-decoration: none;
+  border: 1px solid transparent;
+}
+.md-typeset .pa-actions .md-button--primary {
+  background: var(--pa-gold);
+  border-color: var(--pa-gold);
+  color: #14213a;
+}
+.md-typeset .pa-actions .md-button--primary:hover {
+  background: #d9b45c;
+  border-color: #d9b45c;
+  color: #14213a;
+}
+.md-typeset .pa-actions .md-button:not(.md-button--primary) {
+  border-color: rgba(255, 255, 255, 0.28);
+  color: inherit;
+  background: transparent;
+}
+[data-md-color-scheme="pa_light"] .md-typeset .pa-actions .md-button:not(.md-button--primary) {
+  border-color: rgba(17, 45, 81, 0.25);
+}
+.md-typeset .pa-actions .md-button:not(.md-button--primary):hover {
+  border-color: var(--pa-gold);
+  color: var(--pa-gold-deep);
+}
+[data-md-color-scheme="pa_dark"] .pa-panel { border-color: #1c3a5e; }
+[data-md-color-scheme="pa_dark"] .pa-panel h3 { color: #FFFFFF; }
+
+@media (max-width: 60em) {
+  .pa-cols { grid-template-columns: 1fr; }
+}
