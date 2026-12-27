@@ -428,6 +428,58 @@ input[id^="__palette"]:focus-visible + label {
 }
 
 /* ============================================================
+   Header layout (desktop): branding alone on the top row;
+   navigation links + palette toggle + search share the second
+   row (the tabs bar), aligned to the content grid edges.
+   ============================================================ */
+@media screen and (min-width: 76.25em) {
+  .md-header {
+    position: relative;
+  }
+  /* so the absolute children anchor to .md-header (full width) */
+  .md-header__inner {
+    position: static;
+  }
+  .md-tabs {
+    position: relative;
+    z-index: 1;
+  }
+  .md-search,
+  .md-header__option {
+    position: absolute;
+    z-index: 2;
+  }
+  /* the search box fills the tabs row: its top edge is the row top and
+     the palette toggle sits centred on the same band */
+  .md-search {
+    top: 2.4rem;
+    right: max(var(--pa-pad), calc((100% - var(--pa-grid)) / 2 + var(--pa-pad)));
+    width: 11.7rem;
+    height: 48px;
+    height: 2.4rem;
+  }
+  .md-header .md-search__form {
+    height: 2.4rem;
+    margin-top: 0;
+    border-radius: 0;
+  }
+  .md-header .md-search {
+    padding-top: 0;
+  }
+  .md-header .md-search__inner {
+    top: 0;
+    padding-top: 0;
+    height: 2.4rem;
+  }
+  .md-header__option {
+    top: 2.4rem;
+    right: calc(
+      max(var(--pa-pad), calc((100% - var(--pa-grid)) / 2 + var(--pa-pad))) + 11.7rem + 0.2rem
+    );
+  }
+}
+
+/* ============================================================
    Chrome vs content: navigation, sidebar, search and footer use a
    quiet UI sans; serif is reserved for the masthead, headings and
    reading copy. The masthead is Fraunces display, not UI.
