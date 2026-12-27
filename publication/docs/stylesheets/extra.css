@@ -836,6 +836,7 @@ article.md-content__inner:has(> nav.md-tags) > p:has(+ h2) {
     order: 3;
     font-size: var(--pa-fs-h3);
     line-height: 1.22;
+    padding-bottom: 0; /* clip the clamped 4th line cleanly (overflow clips at the padding box) */
     display: -webkit-box;
     -webkit-line-clamp: 3;
     -webkit-box-orient: vertical;
