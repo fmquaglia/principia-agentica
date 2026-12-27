@@ -20,9 +20,9 @@ hide:
 
 <div class="pa-spotlight__body" markdown>
 
-<span class="pa-eyebrow">Latest from the Lab</span>
+<span class="pa-eyebrow">Issue P01 · Latest from the Lab</span>
 
-## [The agent isn't the product. The verification is. — P01](blog/posts/122926-the-agent-isnt-the-product-the-verification-is.md)
+## [The agent isn't the product. The verification is.](blog/posts/122926-the-agent-isnt-the-product-the-verification-is.md)
 
 <p class="pa-spotlight__blurb">Three tools, one idea: an agent you can't check is a demo. Rustify replays recorded behavior, Cinetic checks the export, Jeveration makes drafts cheap — and the value moves to the loop that verifies.</p>
 

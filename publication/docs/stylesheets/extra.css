@@ -344,7 +344,7 @@
   display: grid;
   grid-template-columns: 1.3fr 1fr;
   gap: 2rem;
-  align-items: center;
+  align-items: start;
   margin: 0 0 3rem;
 }
 .md-typeset a.pa-spotlight__media { display: block; text-decoration: none; }
@@ -355,7 +355,7 @@
   margin: 0;
   border-radius: 14px;
   border: 1px solid var(--pa-rule);
-  aspect-ratio: 16 / 9;
+  aspect-ratio: 4 / 3;
   object-fit: cover;
 }
 .pa-spotlight__body .pa-eyebrow { display: block; margin-bottom: 0.35rem; }
