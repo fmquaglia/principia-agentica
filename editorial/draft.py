@@ -232,12 +232,18 @@ def slugify(text):
 def send_telegram(text):
     if not (TG_TOKEN and TG_CHAT):
         log("telegram: not configured, skipping")
-        return
-    _http("POST", f"https://api.telegram.org/bot{TG_TOKEN}/sendMessage", body={
-        "chat_id": TG_CHAT,
-        "text": text[:4000],
-        "disable_web_page_preview": True,
-    }, retries=2, timeout=30)
+        return False
+    try:
+        _http("POST", f"https://api.telegram.org/bot{TG_TOKEN}/sendMessage", body={
+            "chat_id": TG_CHAT,
+            "text": text[:4000],
+            "disable_web_page_preview": True,
+        }, retries=2, timeout=30)
+        return True
+    except Exception as e:  # never fail the job because a notification failed
+        msg = str(e).replace(TG_TOKEN, "***")
+        log("telegram send failed (non-fatal):", msg[:200])
+        return False
 
 
 # ---------------------------------------------------------------------- main
@@ -445,13 +451,13 @@ def main():
     log(f"draft created: {row_title} ({target.isoformat()}) -> {url}")
     log(f"sparks used: {len(spark_ids)} | markdown chars: {len(markdown)}")
 
-    send_telegram(
+    sent = send_telegram(
         f"📝 Principia Agéntica — {issue_tag} draft ready ({target.isoformat()})\n\n"
         f"{final_title}\nTheme: {theme}\n"
         f"{len(dives)} deep dives · {len(links)} links · {len(markdown)} chars\n\n"
         f"Review: {url}"
     )
-    log("telegram sent" if (TG_TOKEN and TG_CHAT) else "telegram not configured")
+    log("telegram sent" if sent else "telegram NOT sent (draft is in PA Posts)")
     return 0
 
 
