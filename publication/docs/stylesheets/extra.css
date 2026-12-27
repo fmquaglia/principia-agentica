@@ -52,9 +52,9 @@
 
 /* ============================================================
    Principia Agéntica — editorial lab journal
-   Display serif (Fraunces) + clean body (Inter), strong contrast,
-   generous measure, gold editorial accents. Brand: blue #112D51,
-   gold #C9A146, off-white. Overrides Material defaults deliberately.
+   Display serif (Fraunces) + reading serif (Newsreader), UI sans
+   for chrome, JetBrains Mono for code. One modular scale.
+   Brand: blue #112D51, gold #C9A146, off-white paper.
    ============================================================ */
 @import url('https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;0,9..144,700;1,9..144,400;1,9..144,500&display=swap');
 
@@ -67,6 +67,23 @@
   --pa-paper: #FBFAF7;
   --pa-rule: #E4E1D8;
   --pa-serif: 'Fraunces', Georgia, 'Times New Roman', serif;
+  --pa-sans: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+
+  /* Type scale — the only sizes the site uses (root 20px at >=1220px) */
+  --pa-fs-2xs: 0.7rem;    /* 14px  labels: eyebrow, tags */
+  --pa-fs-xs: 0.8rem;     /* 16px  meta, nav, sidebar, footer */
+  --pa-fs-sm: 0.9rem;     /* 18px  archive list titles */
+  --pa-fs-body: 1.05rem;  /* 21px  body copy */
+  --pa-fs-lead: 1.15rem;  /* 23px  standfirst */
+  --pa-fs-h3: 1.2rem;     /* 24px */
+  --pa-fs-h2: 1.5rem;     /* 30px */
+  --pa-fs-h1: clamp(1.9rem, 1.45rem + 1.5vw, 2.3rem); /* 38–46px */
+  --pa-lh-body: 1.66;
+  --pa-lh-tight: 1.12;
+
+  /* Geometry: header, main and footer share this grid */
+  --pa-grid: 50rem;
+  --pa-pad: 0.8rem;
 }
 
 [data-md-color-scheme="pa_light"] {
@@ -77,16 +94,26 @@
   --md-typeset-a-color: var(--pa-ink);
 }
 
-/* Body: comfortable editorial measure and rhythm */
+/* Body: reading serif, comfortable measure and rhythm */
 .md-typeset {
-  font-size: 1rem;
-  line-height: 1.7;
+  font-size: var(--pa-fs-body);
+  line-height: var(--pa-lh-body);
 }
 .md-typeset p {
   margin-block: 0 1.15em;
 }
+
+/* One shared grid: header, content and footer line up on the same edges */
+.md-grid {
+  max-width: var(--pa-grid);
+}
+.md-header__inner,
 .md-content__inner {
-  max-width: 46rem;
+  padding-inline: var(--pa-pad);
+}
+.md-content__inner {
+  max-width: none;
+  margin-inline: auto;
 }
 
 /* Display headings: Fraunces, dark blue, high contrast */
@@ -100,13 +127,13 @@
   font-weight: 600;
 }
 .md-typeset h1 {
-  font-size: clamp(1.8rem, 1.2rem + 2vw, 2.4rem);
-  line-height: 1.12;
+  font-size: var(--pa-fs-h1);
+  line-height: var(--pa-lh-tight);
   font-weight: 600;
   margin: 0.2em 0 0.5em;
 }
 .md-typeset h2 {
-  font-size: 1.45rem;
+  font-size: var(--pa-fs-h2);
   line-height: 1.2;
   margin: 2.4em 0 0.7em;
   padding-bottom: 0.28em;
@@ -123,9 +150,12 @@
   background: var(--pa-gold);
 }
 .md-typeset h3 {
-  font-size: 1.15rem;
+  font-size: var(--pa-fs-h3);
   line-height: 1.3;
   margin: 1.8em 0 0.5em;
+}
+.md-typeset h4 {
+  font-size: var(--pa-fs-body);
 }
 
 /* Lead / standfirst: the italic intro line */
@@ -133,7 +163,8 @@
 .md-typeset > p:first-of-type em {
   font-family: var(--pa-serif);
   font-style: italic;
-  font-size: 1.1rem;
+  font-size: var(--pa-fs-lead);
+  line-height: 1.45;
   color: #4a5a6c;
 }
 
@@ -201,7 +232,8 @@
   padding: 0;
   border-radius: 0;
   color: #4a5a6c;
-  font-size: 0.78rem;
+  font-family: var(--pa-sans);
+  font-size: var(--pa-fs-2xs);
   font-weight: 600;
   letter-spacing: 0.09em;
   text-transform: uppercase;
@@ -277,15 +309,16 @@
    ============================================================ */
 .pa-eyebrow {
   display: inline-block;
-  font-family: 'Inter', sans-serif;
+  font-family: var(--pa-sans);
   text-transform: uppercase;
   letter-spacing: 0.13em;
-  font-size: 0.72rem;
+  font-size: var(--pa-fs-2xs);
   font-weight: 600;
   color: var(--pa-gold-deep);
 }
 .pa-meta {
-  font-size: 0.8rem;
+  font-family: var(--pa-sans);
+  font-size: var(--pa-fs-xs);
   color: #5a6b7d;
   white-space: nowrap;
 }
@@ -309,7 +342,7 @@
   margin: 0.35em 0 0.45em;
   padding: 0;
   border: none;
-  font-size: 1.5rem;
+  font-size: var(--pa-fs-h2);
 }
 .pa-feature h2::after { display: none; }
 .pa-feature h2 a { text-decoration: none; }
@@ -319,7 +352,7 @@
 .pa-more h3 {
   font-family: var(--pa-serif);
   color: var(--pa-ink);
-  font-size: 1.15rem;
+  font-size: var(--pa-fs-h3);
   margin: 0 0 0.4em;
 }
 .pa-more ul {
@@ -341,6 +374,8 @@
 }
 .pa-more li a {
   text-decoration: none;
+  font-family: var(--pa-sans);
+  font-size: var(--pa-fs-sm);
   font-weight: 500;
 }
 .pa-more li a:hover { color: var(--pa-gold-deep); }
@@ -393,6 +428,80 @@ input[id^="__palette"]:focus-visible + label {
 }
 
 /* ============================================================
+   Chrome vs content: navigation, sidebar, search and footer use a
+   quiet UI sans; serif is reserved for the masthead, headings and
+   reading copy. The masthead is Fraunces display, not UI.
+   ============================================================ */
+.md-header__topic {
+  font-family: var(--pa-serif);
+  font-size: 1.15rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+.md-tabs__link {
+  font-family: var(--pa-sans);
+  font-size: var(--pa-fs-xs);
+}
+.md-nav {
+  font-family: var(--pa-sans);
+}
+.md-nav__link {
+  font-family: var(--pa-sans);
+  font-size: var(--pa-fs-xs);
+}
+/* Sidebar labels: one consistent quiet-label treatment.
+   "Back to index" is a link, not a label: keep it sentence case. */
+.md-sidebar .md-nav__title {
+  font-family: var(--pa-sans);
+  font-size: var(--pa-fs-2xs);
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #5a6b7d;
+}
+.md-sidebar .md-post__title .md-ellipsis {
+  font-family: var(--pa-sans);
+  font-size: var(--pa-fs-2xs);
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #5a6b7d;
+}
+.md-sidebar .md-nav__title.md-nav__container,
+.md-sidebar .md-nav__title.md-nav__container .md-nav__link {
+  font-size: var(--pa-fs-xs);
+  font-weight: 500;
+  letter-spacing: 0;
+  text-transform: none;
+}
+.md-sidebar .md-nav__title.md-nav__container,
+.md-sidebar .md-nav__title.md-nav__container .md-ellipsis {
+  text-transform: none;
+  letter-spacing: 0;
+  font-size: var(--pa-fs-xs);
+}
+.md-search__form,
+.md-search__input {
+  font-family: var(--pa-sans);
+}
+.md-footer,
+.md-copyright {
+  font-family: var(--pa-sans);
+  font-size: var(--pa-fs-2xs);
+}
+/* Remaining Material chrome bits onto the UI sans + scale */
+.md-skip,
+.md-search-result__meta,
+.md-top {
+  font-family: var(--pa-sans);
+  font-size: var(--pa-fs-2xs);
+}
+[data-md-color-scheme="pa_dark"] .md-sidebar .md-nav__title,
+[data-md-color-scheme="pa_dark"] .md-sidebar .md-post__title .md-ellipsis {
+  color: #8fa3b8;
+}
+
+/* ============================================================
    Header title: always the site name (Material swaps to the page
    title on scroll, which reads inconsistently across pages).
    ============================================================ */
@@ -434,11 +543,7 @@ article.md-content__inner:has(> nav.md-tags) > p:has(+ h2) {
 
 /* Reflection pass (frontend-design): atmosphere, motion, serif body
    ============================================================ */
-/* Editorial serif body reads a touch smaller; give it air */
-.md-typeset {
-  font-size: 1.05rem;
-  line-height: 1.72;
-}
+/* Editorial serif body (dropped the extra font-size here: the scale sets it) */
 .md-typeset p {
   font-optical-sizing: auto;
 }
@@ -461,9 +566,4 @@ article.md-content__inner:has(> nav.md-tags) > p:has(+ h2) {
   .md-content__inner { animation: none; }
 }
 
-/* Standfirst: a touch more presence in the serif voice */
-.md-typeset h1 + p em,
-.md-typeset > p:first-of-type em {
-  font-size: 1.18rem;
-  line-height: 1.5;
-}
+/* Standfirst: uses the lead token (line-height set with the rule above) */
