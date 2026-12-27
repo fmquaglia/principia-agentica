@@ -444,46 +444,110 @@ input[id^="__palette"]:focus-visible + label {
     position: relative;
     z-index: 1;
   }
-  .md-search,
+  /* Right-hand utilities on the tabs row: hairline | theme toggle | search
+     magnifier. The search box is hidden until the checkbox opens it. */
+  .md-header .md-search {
+    display: none;
+  }
+  .md-header__inner > label.md-header__button[for="__search"] {
+    display: flex;
+    position: absolute;
+    z-index: 3;
+    top: 2.4rem;
+    right: max(var(--pa-pad), calc((100% - var(--pa-grid)) / 2 + var(--pa-pad)));
+    width: 2.4rem;
+    height: 2.4rem;
+    margin: 0;
+    align-items: center;
+    justify-content: center;
+  }
   .md-header__option {
     position: absolute;
     z-index: 2;
-  }
-  /* the search box fills the tabs row: its top edge is the row top and
-     the palette toggle sits centred on the same band */
-  .md-search {
-    top: 2.4rem;
-    right: max(var(--pa-pad), calc((100% - var(--pa-grid)) / 2 + var(--pa-pad)));
-    width: 11.7rem;
-    height: 48px;
-    height: 2.4rem;
-  }
-  .md-header .md-search__form {
-    height: 2.4rem;
-    margin-top: 0;
-    border-radius: 0;
-  }
-  .md-header .md-search {
-    padding-top: 0;
-  }
-  .md-header .md-search__inner {
-    top: 0;
-    padding-top: 0;
-    height: 2.4rem;
-  }
-  .md-header__option {
     top: 2.4rem;
     right: calc(
-      max(var(--pa-pad), calc((100% - var(--pa-grid)) / 2 + var(--pa-pad))) + 11.7rem + 0.2rem
+      max(var(--pa-pad), calc((100% - var(--pa-grid)) / 2 + var(--pa-pad))) + 2.4rem + 0.3rem
     );
   }
-  /* Masthead centred as one unit (logo + wordmark) */
+  .md-header__option::before {
+    content: "";
+    position: absolute;
+    left: -0.75rem;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 1px;
+    height: 1.1rem;
+    background: rgba(255, 255, 255, 0.22);
+  }
+  /* Opened: a floating search box over the page (checkbox #__search drives it) */
+  #__search:checked ~ .md-header .md-search {
+    display: block;
+    position: fixed;
+    top: 104px;
+    left: max(1rem, calc(50% - 20rem));
+    right: auto;
+    width: min(40rem, calc(100vw - 2rem));
+    height: auto;
+    padding-top: 0;
+    z-index: 5;
+  }
+  #__search:checked ~ .md-header .md-search__inner {
+    position: relative;
+    top: 0;
+    padding-top: 0;
+    width: 100%;
+    height: 3rem;
+  }
+  #__search:checked ~ .md-header .md-search__form {
+    height: 3rem;
+    margin-top: 0;
+    border-radius: 10px;
+    background: #FFFFFF;
+    box-shadow: 0 12px 32px rgba(6, 16, 30, 0.28);
+  }
+  #__search:checked ~ .md-header .md-search__input {
+    color: var(--pa-ink);
+    font-size: var(--pa-fs-body);
+  }
+  #__search:checked ~ .md-header .md-search__input::placeholder {
+    color: #6b7a8a;
+    opacity: 1;
+  }
+  #__search:checked ~ .md-header .md-search__icon {
+    color: var(--pa-ink);
+  }
+  #__search:checked ~ .md-header .md-search__inner:has(.md-search__input:placeholder-shown) .md-search__output {
+    display: none;
+  }
+  #__search:checked ~ .md-header .md-search__output {
+    top: calc(3rem + 0.3rem);
+    width: 100%;
+    border-radius: 10px;
+    box-shadow: 0 12px 32px rgba(6, 16, 30, 0.22);
+  }
+  /* Masthead centred as one unit (logo + wordmark): tight lockup,
+     larger uppercase tracked wordmark, gold rule under the row. */
   .md-header__inner {
     justify-content: center;
+    box-shadow: inset 0 -2px 0 0 var(--pa-gold);
   }
   .md-header__title {
     flex: 0 0 auto;
-    margin-left: 0.35rem;
+    margin-left: 0;
+  }
+  .md-header__button.md-logo {
+    margin-right: 0;
+  }
+  .md-header__topic {
+    font-size: 1.15rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    font-weight: 600;
+  }
+  /* desktop only: give the title its intrinsic width so flex can centre it */
+  .md-header__topic:first-child {
+    position: static !important;
+    display: flex !important;
   }
 }
 
@@ -569,8 +633,6 @@ input[id^="__palette"]:focus-visible + label {
   opacity: 1 !important;
   transform: none !important;
   pointer-events: none;
-  position: static !important; /* give the title its intrinsic width */
-  display: flex !important;
 }
 .md-header__topic[data-md-component="header-topic"] {
   display: none !important;

@@ -15,15 +15,15 @@ theme:
     - media: "(prefers-color-scheme: light)"
       scheme: pa_light
       toggle:
-        icon: material/lightbulb-outline
+        icon: material/weather-sunny
         name: Switch to dark mode
 
     # Palette toggle for dark mode
     - media: "(prefers-color-scheme: dark)"
       scheme: pa_dark
       toggle:
-        icon: material/lightbulb
-        name: Switch to system preference
+        icon: material/weather-night
+        name: Switch to light mode
   features:
     - search-suggest
     - navigation.tabs
@@ -52,6 +52,7 @@ extra_css:
   - stylesheets/extra.css
 extra_javascript:
   - javascripts/mermaid.mjs
+  - javascripts/search-focus.js
 markdown_extensions:
   - admonition
   - attr_list
