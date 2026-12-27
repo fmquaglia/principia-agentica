@@ -1,0 +1,45 @@
+name: Build and publish site
+
+on:
+  push:
+    branches: [master]
+  schedule:
+    # Daily at 03:00 UTC: a future-dated post (blog plugin
+    # `draft_if_future_date`) joins the build once its date has passed,
+    # and the home spotlight/grid follow it automatically (hooks.py).
+    - cron: "0 3 * * *"
+  workflow_dispatch:
+
+concurrency:
+  group: publish-site
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    env:
+      SSH_USER: ${{ secrets.SSH_USER }}
+      SITE_HOST: ${{ secrets.SITE_HOST }}
+      SITE_PATH: ${{ secrets.SITE_PATH }}
+      SSHPASS: ${{ secrets.SSHPASS }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Build site
+        working-directory: publication
+        run: mkdocs build
+
+      - name: Deploy to the site host (scp)
+        if: env.SITE_HOST != ''
+        working-directory: publication
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq sshpass
+          sshpass -e scp -o StrictHostKeyChecking=no -r site/* "$SSH_USER@$SITE_HOST:$SITE_PATH"

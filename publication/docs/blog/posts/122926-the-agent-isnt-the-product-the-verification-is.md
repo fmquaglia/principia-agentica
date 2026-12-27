@@ -2,6 +2,7 @@
 date: 2026-12-29
 title: "The agent isn't the product. The verification is."
 slug: the-agent-isnt-the-product-the-verification-is--p01
+issue: P01
 tags: [agents, verification, production, featured]
 author: "Fabricio Q"
 description: >-
@@ -9,7 +10,6 @@ description: >-
   work. Rustify replays recorded behavior to verify Rust ports, Cinetic Studio ships export
   checks with its motion-design skill, and Jeveration draws 512px images in about half a second
   on a laptop. Plus AI news and what I'd ship this week.
-draft: false
 ---
 
 

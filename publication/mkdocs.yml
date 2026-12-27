@@ -37,7 +37,8 @@ theme:
     code: JetBrains Mono
   language: en
 plugins:
-  - blog
+  - blog:
+      draft_if_future_date: true
   - meta
   - pagelist
   - search
@@ -50,6 +51,8 @@ extra:
 copyright: Copyleft 2025 - Fabricio Q
 extra_css:
   - stylesheets/extra.css
+hooks:
+  - hooks.py
 extra_javascript:
   - javascripts/mermaid.mjs
   - javascripts/search-focus.js
