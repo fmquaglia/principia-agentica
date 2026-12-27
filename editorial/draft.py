@@ -184,11 +184,19 @@ def llm(system, user, max_tokens=8000, temperature=0.4):
     resp = _http("POST", LLM_BASE + "/chat/completions", headers={
         "Authorization": f"Bearer {LLM_KEY}",
     }, body=body, retries=3, timeout=600)
-    msg = (resp.get("choices") or [{}])[0].get("message") or {}
+    choice = (resp.get("choices") or [{}])[0]
+    msg = choice.get("message") or {}
     content = msg.get("content")
     if isinstance(content, list):
         content = "".join(c.get("text", "") if isinstance(c, dict) else str(c) for c in content)
-    return content or ""
+    if not content:
+        reasoning = msg.get("reasoning_content") or ""
+        usage = resp.get("usage") or {}
+        raise RuntimeError(
+            f"empty model content (finish_reason={choice.get('finish_reason')}, "
+            f"reasoning_chars={len(reasoning)}, usage={json.dumps(usage)[:200]})"
+        )
+    return content
 
 
 def extract_json(text):
@@ -318,8 +326,12 @@ def main():
         '"dives": [{"heading": "...", "items": [<index numbers>]}], "links": [<index numbers>]}\n\n'
         "CANDIDATES:\n" + cand_blob
     )
-    plan_raw = llm(plan_system, plan_user, max_tokens=1500, temperature=0.5)
-    plan = extract_json(plan_raw)
+    plan_raw = llm(plan_system, plan_user, max_tokens=4000, temperature=0.5)
+    try:
+        plan = extract_json(plan_raw)
+    except ValueError:
+        log("plan_raw (first 800 chars):", plan_raw[:800])
+        raise
     theme = str(plan.get("theme") or "").strip()
     title = str(plan.get("title") or "").strip()
 
@@ -374,8 +386,12 @@ def main():
         '"markdown": "<full body markdown starting with the H1, following the structure in the guide>"}\n'
         "In markdown, use real source URLs for every link and end each deep dive with **The caveat:**."
     )
-    draft_raw = llm(write_system, write_user, max_tokens=12000, temperature=0.6)
-    draft = extract_json(draft_raw)
+    draft_raw = llm(write_system, write_user, max_tokens=14000, temperature=0.6)
+    try:
+        draft = extract_json(draft_raw)
+    except ValueError:
+        log("draft_raw (first 800 chars):", draft_raw[:800])
+        raise
     final_title = str(draft.get("title") or title).strip()
     standfirst = str(draft.get("standfirst") or "").strip()
     markdown = str(draft.get("markdown") or "").strip()
