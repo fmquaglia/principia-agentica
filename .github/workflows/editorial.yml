@@ -1,0 +1,40 @@
+name: Editorial draft
+
+on:
+  schedule:
+    # Daily 09:00 UTC (06:00 ART). Idempotent: only drafts when the next
+    # Tuesday has no issue yet (FORCE=1 overrides).
+    - cron: "0 9 * * *"
+  workflow_dispatch:
+    inputs:
+      force:
+        description: "Draft even if this week's issue already exists"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: editorial-draft
+  cancel-in-progress: false
+
+jobs:
+  draft:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      # stdlib only — no pip install needed
+      - name: Propose next issue (Notion draft + Telegram)
+        env:
+          NOTION_TOKEN: ${{ secrets.NOTION_TOKEN }}
+          NAN_API_KEY: ${{ secrets.NAN_API_KEY }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          FORCE: ${{ inputs.force }}
+        run: python editorial/draft.py

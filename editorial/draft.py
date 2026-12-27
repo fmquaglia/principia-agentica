@@ -1,0 +1,436 @@
+#!/usr/bin/env python3
+"""Editorial job — propose the next Principia Agéntica issue.
+
+Daily (GitHub Actions). It only creates a DRAFT in the Notion "PA Posts"
+database and notifies via Telegram; nothing is committed to the site repo here.
+
+Steps
+1. Read the shared public pool (Notion Spark Capture) and the PA Posts database.
+2. Pick candidates: last N days, Audience in {Engineering/Arch, Business/Marketing},
+   Status Vibrating/Forged, not already used by an AAI post (sparks relation).
+3. Ask the model to choose a theme + 3–4 deep-dive clusters + 4–6 links.
+4. Ask the model to write the draft in Fabricio's voice (editorial/writer_prompt.md).
+5. Create the PA Posts row (Status=Draft, Issue=N+1, published_at=next Tuesday,
+   sparks relation to everything used) with the markdown in the page body.
+6. Notify Telegram.
+
+Idempotent: if a non-discarded post already targets the next Tuesday, it exits 0.
+Set FORCE=1 to draft anyway.
+"""
+
+import json
+import os
+import re
+import sys
+import time
+import urllib.error
+import urllib.request
+from datetime import date, datetime, timedelta, timezone
+from pathlib import Path
+
+NOTION_VERSION = "2026-03-11"
+NOTION_API = "https://api.notion.com/v1"
+SPARKS_DS = "611bd804-9ed2-49c7-bf73-d640f3eacb00"   # Spark Capture (shared pool, read-only)
+POSTS_DS = "440cbb6b-b65d-80f0-a37f-000b68ae7d05"    # PA Posts (AAI)
+
+NOTION_TOKEN = os.environ.get("NOTION_TOKEN", "")
+LLM_KEY = os.environ.get("NAN_API_KEY") or os.environ.get("LLM_API_KEY", "")
+LLM_BASE = os.environ.get("LLM_BASE_URL", "https://api.nan.builders/v1").rstrip("/")
+LLM_MODEL = os.environ.get("LLM_MODEL", "glm5.3-flash")
+TG_TOKEN = os.environ.get("TELEGRAM_BOT_TOKEN", "")
+TG_CHAT = os.environ.get("TELEGRAM_CHAT_ID", "")
+FORCE = os.environ.get("FORCE", "").strip().lower() in ("1", "true", "yes")
+
+AUDIENCES = {"Engineering/Arch", "Business/Marketing"}
+WINDOW_DAYS = int(os.environ.get("WINDOW_DAYS", "14"))
+MAX_CANDIDATES = int(os.environ.get("MAX_CANDIDATES", "40"))
+
+ROOT = Path(__file__).resolve().parent
+
+
+def log(*a):
+    print(*a, flush=True)
+
+
+# --------------------------------------------------------------------------- HTTP
+
+def _http(method, url, headers=None, body=None, retries=4, timeout=60):
+    data = None if body is None else json.dumps(body).encode()
+    h = dict(headers or {})
+    if data is not None:
+        h.setdefault("Content-Type", "application/json")
+    last = None
+    for attempt in range(retries + 1):
+        req = urllib.request.Request(url, data=data, headers=h, method=method)
+        try:
+            with urllib.request.urlopen(req, timeout=timeout) as resp:
+                raw = resp.read().decode()
+                return json.loads(raw) if raw else {}
+        except urllib.error.HTTPError as e:
+            last = e
+            if e.code in (429, 500, 502, 503, 529) and attempt < retries:
+                time.sleep(2 ** attempt)
+                continue
+            detail = e.read().decode()[:500] if e.fp else ""
+            raise RuntimeError(f"{method} {url} -> HTTP {e.code}: {detail}")
+        except urllib.error.URLError as e:
+            last = e
+            if attempt < retries:
+                time.sleep(2 ** attempt)
+                continue
+            raise
+    raise RuntimeError(f"{method} {url} failed: {last}")
+
+
+def notion(method, path, body=None):
+    return _http(method, NOTION_API + path, headers={
+        "Authorization": f"Bearer {NOTION_TOKEN}",
+        "Notion-Version": NOTION_VERSION,
+    }, body=body)
+
+
+def query_all(data_source_id, page_size=100):
+    out, cursor = [], None
+    while True:
+        body = {"page_size": page_size}
+        if cursor:
+            body["start_cursor"] = cursor
+        page = notion("POST", f"/data_sources/{data_source_id}/query", body)
+        out.extend(page.get("results", []))
+        if not page.get("has_more"):
+            break
+        cursor = page.get("next_cursor")
+        if not cursor:
+            break
+    return out
+
+
+# ----------------------------------------------------------------- Notion helpers
+
+def ptext(prop):
+    """Rich text / title -> plain string."""
+    if not prop:
+        return ""
+    items = prop.get("title") or prop.get("rich_text") or []
+    return "".join(i.get("plain_text") or i.get("text", {}).get("content", "") for i in items).strip()
+
+
+def pselect(prop):
+    return ((prop or {}).get("select") or {}).get("name")
+
+
+def pstatus(prop):
+    return ((prop or {}).get("status") or {}).get("name")
+
+
+def pmulti(prop):
+    return [i.get("name") for i in ((prop or {}).get("multi_select") or []) if i.get("name")]
+
+
+def prelation(prop):
+    return [i.get("id") for i in ((prop or {}).get("relation") or []) if i.get("id")]
+
+
+def pdate(prop):
+    d = (prop or {}).get("date") or {}
+    return d.get("start")
+
+
+def pnum(prop):
+    return (prop or {}).get("number")
+
+
+def spark_from_page(page):
+    p = page.get("properties", {})
+    captured = (p.get("Date Captured") or {}).get("created_time") or page.get("created_time")
+    return {
+        "id": page["id"],
+        "name": ptext(p.get("Name")),
+        "url": (p.get("Source URL") or {}).get("url") or "",
+        "summary": ptext(p.get("Summary")),
+        "why": ptext(p.get("Why it matters")),
+        "audience": pselect(p.get("Audience")),
+        "tags": pmulti(p.get("Tags")),
+        "status": pstatus(p.get("Status")),
+        "bridge": bool((p.get("Bridge") or {}).get("checkbox")),
+        "content_type": pselect(p.get("Content type")),
+        "captured": captured,
+    }
+
+
+def parse_day(iso):
+    if not iso:
+        return None
+    try:
+        return datetime.fromisoformat(iso.replace("Z", "+00:00")).date()
+    except ValueError:
+        return None
+
+
+# ------------------------------------------------------------------------ LLM
+
+def llm(system, user, max_tokens=8000, temperature=0.4):
+    if not LLM_KEY:
+        raise RuntimeError("NAN_API_KEY / LLM_API_KEY is not set")
+    body = {
+        "model": LLM_MODEL,
+        "messages": [
+            {"role": "system", "content": system},
+            {"role": "user", "content": user},
+        ],
+        "temperature": temperature,
+        "max_tokens": max_tokens,
+    }
+    resp = _http("POST", LLM_BASE + "/chat/completions", headers={
+        "Authorization": f"Bearer {LLM_KEY}",
+    }, body=body, retries=3, timeout=600)
+    msg = (resp.get("choices") or [{}])[0].get("message") or {}
+    content = msg.get("content")
+    if isinstance(content, list):
+        content = "".join(c.get("text", "") if isinstance(c, dict) else str(c) for c in content)
+    return content or ""
+
+
+def extract_json(text):
+    """First decodable JSON object in the model output."""
+    start = text.find("{")
+    dec = json.JSONDecoder()
+    while start != -1:
+        try:
+            obj, _ = dec.raw_decode(text[start:])
+            if isinstance(obj, dict):
+                return obj
+        except ValueError:
+            pass
+        start = text.find("{", start + 1)
+    raise ValueError("no JSON object in model output")
+
+
+# ------------------------------------------------------------------- helpers
+
+def next_tuesday(today):
+    days = (1 - today.weekday()) % 7
+    if days == 0:
+        days = 7
+    return today + timedelta(days=days)
+
+
+def slugify(text):
+    text = text.lower()
+    text = re.sub(r"[^a-z0-9]+", "-", text)
+    return text.strip("-")[:80]
+
+
+def send_telegram(text):
+    if not (TG_TOKEN and TG_CHAT):
+        log("telegram: not configured, skipping")
+        return
+    _http("POST", f"https://api.telegram.org/bot{TG_TOKEN}/sendMessage", body={
+        "chat_id": TG_CHAT,
+        "text": text[:4000],
+        "disable_web_page_preview": True,
+    }, retries=2, timeout=30)
+
+
+# ---------------------------------------------------------------------- main
+
+def main():
+    if not NOTION_TOKEN:
+        raise SystemExit("NOTION_TOKEN is not set")
+    today = datetime.now(timezone.utc).date()
+    target = next_tuesday(today)
+
+    # PA Posts -> existing issues, used sparks, target dates
+    posts = query_all(POSTS_DS)
+    used_spark_ids = set()
+    issues, taken_dates, existing = [], set(), []
+    for pg in posts:
+        p = pg.get("properties", {})
+        st = pstatus(p.get("Status"))
+        used_spark_ids.update(prelation(p.get("sparks")))
+        iss = pnum(p.get("Issue"))
+        if iss is not None and st != "Discarded":
+            issues.append(int(iss))
+        pubd = pdate(p.get("published_at"))
+        d = parse_day(pubd)
+        if d and st != "Discarded":
+            taken_dates.add(d)
+        existing.append((st, iss, pubd, ptext(p.get("Title"))))
+
+    next_issue = (max(issues) + 1) if issues else 1
+    if target in taken_dates and not FORCE:
+        log(f"nothing to do: an issue already targets {target.isoformat()} (FORCE=1 to override)")
+        return 0
+
+    # Spark Capture -> candidates
+    sparks = [spark_from_page(p) for p in query_all(SPARKS_DS)]
+    cutoff = today - timedelta(days=WINDOW_DAYS)
+    cand = []
+    for s in sparks:
+        if s["id"] in used_spark_ids:
+            continue
+        if s["status"] not in ("Vibrating", "Forged"):
+            continue
+        if s["audience"] not in AUDIENCES:
+            continue
+        if not s["tags"]:
+            continue
+        cd = parse_day(s["captured"])
+        if cd and cd < cutoff:
+            continue
+        cand.append(s)
+    cand.sort(key=lambda s: s.get("captured") or "", reverse=True)
+    cand = cand[:MAX_CANDIDATES]
+    log(f"candidates: {len(cand)} (from {len(sparks)} sparks, {len(used_spark_ids)} already used by AAI)")
+    if len(cand) < 3:
+        send_telegram("📝 Principia Agéntica editorial: no hay suficientes Sparks nuevos para armar el número de esta semana.")
+        return 0
+
+    cand_lines = []
+    for i, s in enumerate(cand):
+        cand_lines.append(
+            f"{i}. [{s['status']}{'/overflow' if not s['bridge'] else ''}] {s['name']}\n"
+            f"   url: {s['url']}\n"
+            f"   audience: {s['audience']} | tags: {', '.join(s['tags'])}\n"
+            f"   summary: {s['summary'][:600]}\n"
+            f"   why: {s['why'][:300]}"
+        )
+    cand_blob = "\n".join(cand_lines)
+
+    plan_system = (
+        "You are the editorial planner for Principia Agéntica, a weekly publication about the "
+        "architecture, governance and verification of AI agents (audience: builders in "
+        "production + small marketing-agency owners). You pick a weekly thesis and its anchors."
+    )
+    plan_user = (
+        "From the candidate news items below, pick this week's issue plan.\n"
+        "Rules: exactly one theme word/claim (a contrarian reframe, not a topic), 3-4 deep dives "
+        "(each clusters 1-3 related items) and 4-6 items for the short 'AI News This Week' links "
+        "list. Do not reuse an item in two groups. Prefer items that support the thesis; overflow "
+        "items (not selected elsewhere) are fair game.\n"
+        "Return ONLY a JSON object with this shape (no prose):\n"
+        '{"theme": "...", "title": "<a full thesis sentence>", '
+        '"dives": [{"heading": "...", "items": [<index numbers>]}], "links": [<index numbers>]}\n\n'
+        "CANDIDATES:\n" + cand_blob
+    )
+    plan_raw = llm(plan_system, plan_user, max_tokens=1500, temperature=0.5)
+    plan = extract_json(plan_raw)
+    theme = str(plan.get("theme") or "").strip()
+    title = str(plan.get("title") or "").strip()
+
+    def gather(idx_list):
+        out = []
+        for idx in idx_list or []:
+            try:
+                out.append(cand[int(idx)])
+            except (ValueError, TypeError, IndexError):
+                pass
+        return out
+
+    dives = []
+    used = []
+    for d in plan.get("dives") or []:
+        items = gather(d.get("items"))
+        if items:
+            dives.append({"heading": str(d.get("heading") or "").strip(), "items": items})
+            used.extend(items)
+    links = gather(plan.get("links"))
+    if len(dives) < 2:
+        raise RuntimeError(f"planner returned too few dives: {plan!r}")
+
+    detail = []
+    for dv in dives:
+        detail.append(f"## DIVE: {dv['heading']}")
+        for s in dv["items"]:
+            detail.append(
+                f"- {s['name']} | {s['url']} | {s['content_type']}\n"
+                f"  summary: {s['summary']}\n"
+                f"  why it matters: {s['why']}"
+            )
+    detail.append("\n## LINKS (AI News This Week)")
+    for s in links:
+        detail.append(f"- {s['name']} | {s['url']} | summary: {s['summary'][:300]}")
+    material = "\n".join(detail)
+
+    voice = (ROOT / "writer_prompt.md").read_text(encoding="utf-8")
+    write_system = (
+        "You are the writer of Principia Agéntica. Follow the style guide below exactly. "
+        "Write only from the supplied items; never invent numbers, benchmarks or quotes."
+    )
+    write_user = (
+        voice
+        + f"\n\nISSUE NUMBER: P{next_issue:02d}\n"
+        f"THESIS (theme): {theme}\n"
+        f"WORKING TITLE: {title}\n\n"
+        "MATERIAL (selected by the planner; use these as the anchors and links):\n"
+        + material
+        + "\n\nReturn ONLY a JSON object (no prose):\n"
+        '{"title": "<final thesis title sentence>", "standfirst": "<the italic how-to-read line>", '
+        '"markdown": "<full body markdown starting with the H1, following the structure in the guide>"}\n'
+        "In markdown, use real source URLs for every link and end each deep dive with **The caveat:**."
+    )
+    draft_raw = llm(write_system, write_user, max_tokens=12000, temperature=0.6)
+    draft = extract_json(draft_raw)
+    final_title = str(draft.get("title") or title).strip()
+    standfirst = str(draft.get("standfirst") or "").strip()
+    markdown = str(draft.get("markdown") or "").strip()
+    if not markdown:
+        raise RuntimeError("writer returned empty markdown")
+
+    # normalise body: H1 + italic standfirst if missing
+    if not markdown.lstrip().startswith("#"):
+        markdown = f"# {final_title}\n\n*{standfirst}*\n\n{markdown}"
+
+    spark_ids = []
+    for s in used + links:
+        if s["id"] not in spark_ids:
+            spark_ids.append(s["id"])
+    issue_tag = f"P{next_issue:02d}"
+    row_title = f"{final_title} — {issue_tag}"
+
+    # create the PA Posts row (Draft) with the markdown in the body as a code block
+    chunks = [markdown[i:i + 1800] for i in range(0, len(markdown), 1800)]
+    children = [
+        {"object": "block", "type": "paragraph", "paragraph": {"rich_text": [
+            {"type": "text", "text": {"content": (
+                f"Automated draft ({issue_tag}) — review, edit and mark Status=Approved when ready. "
+                f"Theme: {theme}")}}
+        ]}},
+        {"object": "block", "type": "code", "code": {
+            "language": "markdown",
+            "rich_text": [{"type": "text", "text": {"content": c}} for c in chunks],
+        }},
+    ]
+    props = {
+        "Title": {"title": [{"text": {"content": row_title}}]},
+        "Type": {"select": {"name": "Weekly Article"}},
+        "Status": {"status": {"name": "Draft"}},
+        "Theme": {"rich_text": [{"text": {"content": theme}}]},
+        "Slug": {"rich_text": [{"text": {"content": slugify(final_title)}}]},
+        "Issue": {"number": next_issue},
+        "published_at": {"date": {"start": target.isoformat()}},
+    }
+    if spark_ids:
+        props["sparks"] = {"relation": [{"id": sid} for sid in spark_ids]}
+    page = notion("POST", "/pages", {
+        "parent": {"type": "data_source_id", "data_source_id": POSTS_DS},
+        "properties": props,
+        "children": children,
+    })
+    url = page.get("url") or f"https://www.notion.so/{page.get('id', '').replace('-', '')}"
+
+    log(f"draft created: {row_title} ({target.isoformat()}) -> {url}")
+    log(f"sparks used: {len(spark_ids)} | markdown chars: {len(markdown)}")
+
+    send_telegram(
+        f"📝 Principia Agéntica — {issue_tag} draft ready ({target.isoformat()})\n\n"
+        f"{final_title}\nTheme: {theme}\n"
+        f"{len(dives)} deep dives · {len(links)} links · {len(markdown)} chars\n\n"
+        f"Review: {url}"
+    )
+    log("telegram sent" if (TG_TOKEN and TG_CHAT) else "telegram not configured")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
