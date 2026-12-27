@@ -477,6 +477,14 @@ input[id^="__palette"]:focus-visible + label {
       max(var(--pa-pad), calc((100% - var(--pa-grid)) / 2 + var(--pa-pad))) + 11.7rem + 0.2rem
     );
   }
+  /* Masthead centred as one unit (logo + wordmark) */
+  .md-header__inner {
+    justify-content: center;
+  }
+  .md-header__title {
+    flex: 0 0 auto;
+    margin-left: 0.35rem;
+  }
 }
 
 /* ============================================================
@@ -561,6 +569,8 @@ input[id^="__palette"]:focus-visible + label {
   opacity: 1 !important;
   transform: none !important;
   pointer-events: none;
+  position: static !important; /* give the title its intrinsic width */
+  display: flex !important;
 }
 .md-header__topic[data-md-component="header-topic"] {
   display: none !important;
