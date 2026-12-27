@@ -33,8 +33,8 @@ theme:
     - navigation.sections
     - toc.integrate
   font:
-    text: Roboto
-    code: Roboto Mono
+    text: Newsreader
+    code: JetBrains Mono
   language: en
 plugins:
   - blog

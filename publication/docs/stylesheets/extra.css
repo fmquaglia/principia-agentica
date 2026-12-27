@@ -49,3 +49,374 @@
     --md-code-hl-operator-color: #FFFFFF;
     --md-code-hl-punctuation-color: #FFFFFF;
 }
+
+/* ============================================================
+   Principia Agéntica — editorial lab journal
+   Display serif (Fraunces) + clean body (Inter), strong contrast,
+   generous measure, gold editorial accents. Brand: blue #112D51,
+   gold #C9A146, off-white. Overrides Material defaults deliberately.
+   ============================================================ */
+@import url('https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;0,9..144,700;1,9..144,400;1,9..144,500&display=swap');
+
+:root {
+  --pa-ink: #112D51;
+  --pa-ink-soft: #243447;
+  --pa-gold: #C9A146;
+  --pa-gold-deep: #8a6d2f;
+  --pa-blue-soft: #6D97B7;
+  --pa-paper: #FBFAF7;
+  --pa-rule: #E4E1D8;
+  --pa-serif: 'Fraunces', Georgia, 'Times New Roman', serif;
+}
+
+[data-md-color-scheme="pa_light"] {
+  --md-default-bg-color: var(--pa-paper);
+  --md-typeset-color: var(--pa-ink-soft);
+  --md-default-fg-color: var(--pa-ink-soft);
+  --md-default-fg-color--light: #5a6b7d;
+  --md-typeset-a-color: var(--pa-ink);
+}
+
+/* Body: comfortable editorial measure and rhythm */
+.md-typeset {
+  font-size: 1rem;
+  line-height: 1.7;
+}
+.md-typeset p {
+  margin-block: 0 1.15em;
+}
+.md-content__inner {
+  max-width: 46rem;
+}
+
+/* Display headings: Fraunces, dark blue, high contrast */
+.md-typeset h1,
+.md-typeset h2,
+.md-typeset h3,
+.md-typeset h4 {
+  font-family: var(--pa-serif);
+  color: var(--pa-ink);
+  letter-spacing: -0.015em;
+  font-weight: 600;
+}
+.md-typeset h1 {
+  font-size: clamp(1.8rem, 1.2rem + 2vw, 2.4rem);
+  line-height: 1.12;
+  font-weight: 600;
+  margin: 0.2em 0 0.5em;
+}
+.md-typeset h2 {
+  font-size: 1.45rem;
+  line-height: 1.2;
+  margin: 2.4em 0 0.7em;
+  padding-bottom: 0.28em;
+  border-bottom: 2px solid var(--pa-rule);
+  position: relative;
+}
+.md-typeset h2::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: -2px;
+  width: 3.2rem;
+  height: 2px;
+  background: var(--pa-gold);
+}
+.md-typeset h3 {
+  font-size: 1.15rem;
+  line-height: 1.3;
+  margin: 1.8em 0 0.5em;
+}
+
+/* Lead / standfirst: the italic intro line */
+.md-typeset h1 + p em,
+.md-typeset > p:first-of-type em {
+  font-family: var(--pa-serif);
+  font-style: italic;
+  font-size: 1.1rem;
+  color: #4a5a6c;
+}
+
+/* Links: high-contrast blue with a gold underline */
+.md-typeset a {
+  color: var(--pa-ink);
+  text-decoration: underline;
+  text-decoration-color: rgba(17, 45, 81, 0.3);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+  transition: color 0.15s ease, text-decoration-color 0.15s ease;
+}
+.md-typeset a:hover {
+  color: var(--pa-gold-deep);
+  text-decoration-color: var(--pa-gold);
+}
+/* Title links (headings, blog-index post titles): no resting underline */
+.md-typeset h1 a,
+.md-typeset h2 a,
+.md-typeset h3 a,
+.md-typeset h4 a,
+.md-typeset .md-post__title a {
+  text-decoration: none;
+}
+.md-typeset h1 a:hover,
+.md-typeset h2 a:hover,
+.md-typeset h3 a:hover,
+.md-typeset .md-post__title a:hover {
+  color: var(--pa-gold-deep);
+}
+
+/* Callouts / caveats: editorial box with a gold spine */
+[dir="ltr"] .md-typeset blockquote {
+  margin: 1.6em 0;
+  padding: 0.9em 1.3em;
+  border-left: 3px solid var(--pa-gold);
+  background: rgba(201, 161, 70, 0.07);
+  border-radius: 0 8px 8px 0;
+  color: var(--pa-ink-soft);
+}
+.md-typeset blockquote p {
+  margin-block: 0.3em;
+}
+
+/* Illustrations: featured, not thumbnails */
+.md-typeset img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  margin: 1.8em auto;
+  border-radius: 10px;
+  border: 1px solid var(--pa-rule);
+}
+
+/* Lists: a touch more air */
+.md-typeset ul li,
+.md-typeset ol li {
+  margin-bottom: 0.45em;
+}
+
+/* Tags: refined outline pills */
+.md-typeset .md-tag {
+  background: transparent;
+  border: 1px solid #2e4d6e;
+  color: var(--pa-ink);
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+}
+
+/* Inline code + code blocks: JetBrains Mono, soft paper */
+.md-typeset code {
+  font-family: 'JetBrains Mono', 'Roboto Mono', monospace;
+  border-radius: 5px;
+}
+[data-md-color-scheme="pa_light"] .md-typeset code {
+  background: rgba(17, 45, 81, 0.06);
+  color: var(--pa-ink);
+}
+
+/* Horizontal rule: a thin gold-flecked baseline */
+.md-typeset hr {
+  border: none;
+  height: 1px;
+  background: var(--pa-rule);
+  margin: 2.4em 0;
+}
+
+/* Dark scheme: keep the editorial type, adapt surfaces */
+[data-md-color-scheme="pa_dark"] {
+  --md-typeset-color: #D3D6D7;
+}
+[data-md-color-scheme="pa_dark"] .md-typeset h1,
+[data-md-color-scheme="pa_dark"] .md-typeset h2,
+[data-md-color-scheme="pa_dark"] .md-typeset h3 {
+  color: #FFFFFF;
+}
+[data-md-color-scheme="pa_dark"] .md-typeset h2 {
+  border-bottom-color: #1c3a5e;
+}
+[data-md-color-scheme="pa_dark"] .md-typeset blockquote {
+  background: rgba(201, 161, 70, 0.12);
+  color: #E4E1D8;
+}
+[data-md-color-scheme="pa_dark"] .md-typeset a {
+  color: #9fc0dd;
+  text-decoration-color: rgba(159, 192, 221, 0.35);
+}
+[data-md-color-scheme="pa_dark"] .md-typeset a:hover {
+  color: var(--pa-gold);
+  text-decoration-color: var(--pa-gold);
+}
+[data-md-color-scheme="pa_dark"] .md-typeset h1 a,
+[data-md-color-scheme="pa_dark"] .md-typeset h2 a,
+[data-md-color-scheme="pa_dark"] .md-typeset h3 a,
+[data-md-color-scheme="pa_dark"] .md-typeset .md-post__title a {
+  text-decoration: none;
+}
+[data-md-color-scheme="pa_dark"] .md-typeset img {
+  border-color: #1c3a5e;
+}
+/* Dark scheme: tags need a light background for contrast (dark text was invisible) */
+[data-md-color-scheme="pa_dark"] .md-typeset .md-tag,
+[data-md-color-scheme="pa_dark"] .md-tag {
+  background: #E4E1D8;
+  color: #112D51;
+  border-color: #E4E1D8;
+}
+
+/* ============================================================
+   Home — featured post card + clean archive list
+   ============================================================ */
+.pa-eyebrow {
+  display: inline-block;
+  font-family: 'Inter', sans-serif;
+  text-transform: uppercase;
+  letter-spacing: 0.13em;
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--pa-gold-deep);
+}
+.pa-meta {
+  font-size: 0.8rem;
+  color: #5a6b7d;
+  white-space: nowrap;
+}
+.pa-feature {
+  display: grid;
+  grid-template-columns: minmax(200px, 320px) 1fr;
+  gap: 1.8rem;
+  align-items: center;
+  margin: 2.2rem 0 1.5rem;
+  padding: 1.4rem;
+  border: 1px solid var(--pa-rule);
+  border-radius: 14px;
+  background: #FFFFFF;
+}
+.pa-feature img {
+  margin: 0;
+  border: none;
+  border-radius: 10px;
+}
+.pa-feature h2 {
+  margin: 0.35em 0 0.45em;
+  padding: 0;
+  border: none;
+  font-size: 1.5rem;
+}
+.pa-feature h2::after { display: none; }
+.pa-feature h2 a { text-decoration: none; }
+.pa-feature p { margin-block: 0.3em 0.6em; }
+
+.pa-more { margin: 1.5rem 0; }
+.pa-more h3 {
+  font-family: var(--pa-serif);
+  color: var(--pa-ink);
+  font-size: 1.15rem;
+  margin: 0 0 0.4em;
+}
+.pa-more ul {
+  list-style: none;
+  padding-left: 0 !important;
+  padding-inline-start: 0 !important;
+  margin: 0 !important;
+  margin-inline-start: 0 !important;
+}
+.pa-more li {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 1rem;
+  padding: 0.7em 0;
+  margin: 0 !important;
+  margin-inline-start: 0 !important;
+  border-bottom: 1px solid var(--pa-rule);
+}
+.pa-more li a {
+  text-decoration: none;
+  font-weight: 500;
+}
+.pa-more li a:hover { color: var(--pa-gold-deep); }
+
+.pa-convo { margin-top: 2.4rem; }
+.pa-convo h2 { margin-top: 0; }
+
+@media (max-width: 60em) {
+  .pa-feature { grid-template-columns: 1fr; gap: 1rem; }
+  .pa-more li { flex-direction: column; gap: 0.2em; }
+}
+
+/* Dark scheme home surfaces */
+[data-md-color-scheme="pa_dark"] .pa-feature {
+  background: #0F2742;
+  border-color: #1c3a5e;
+}
+[data-md-color-scheme="pa_dark"] .pa-feature h2,
+[data-md-color-scheme="pa_dark"] .pa-more h3 {
+  color: #FFFFFF;
+}
+[data-md-color-scheme="pa_dark"] .pa-meta {
+  color: #8fa3b8;
+}
+[data-md-color-scheme="pa_dark"] .pa-more li {
+  border-bottom-color: #1c3a5e;
+}
+[data-md-color-scheme="pa_dark"] .pa-eyebrow {
+  color: var(--pa-gold);
+}
+
+/* Accessibility: focus indicator contrast (SC 1.4.11 / 2.4.7).
+   Gold on paper is only 2.3:1; use ink in light, gold in dark (6.9:1). */
+[data-md-color-scheme="pa_light"] :focus-visible {
+  outline-color: #112D51 !important;
+}
+[data-md-color-scheme="pa_dark"] :focus-visible {
+  outline-color: #C9A146 !important;
+}
+/* Palette toggle: the 0x0 input's label must show a visible focus ring */
+.md-header__option input:focus-visible + label,
+input[id^="__palette"]:focus-visible + label {
+  outline: 2px solid #112D51;
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+[data-md-color-scheme="pa_dark"] .md-header__option input:focus-visible + label,
+[data-md-color-scheme="pa_dark"] input[id^="__palette"]:focus-visible + label {
+  outline-color: #C9A146;
+}
+
+/* ============================================================
+   Refinement pass (frontend-design): atmosphere, motion, serif body
+   ============================================================ */
+/* Editorial serif body reads a touch smaller; give it air */
+.md-typeset {
+  font-size: 1.05rem;
+  line-height: 1.72;
+}
+.md-typeset p {
+  font-optical-sizing: auto;
+}
+
+/* Atmosphere: a faint paper grain on the light scheme, not a flat fill */
+[data-md-color-scheme="pa_light"] .md-container {
+  background-color: var(--pa-paper);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.022'/%3E%3C/svg%3E");
+}
+
+/* Motion: one gentle, orchestrated rise on load; honor reduced motion */
+@keyframes pa-rise {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: none; }
+}
+.md-content__inner {
+  animation: pa-rise 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .md-content__inner { animation: none; }
+}
+
+/* Standfirst: a touch more presence in the serif voice */
+.md-typeset h1 + p em,
+.md-typeset > p:first-of-type em {
+  font-size: 1.18rem;
+  line-height: 1.5;
+}
