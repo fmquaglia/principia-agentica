@@ -1115,3 +1115,9 @@ article.md-content__inner:has(> nav.md-tags) > p:has(+ h2) {
 }
 [data-md-color-scheme="pa_dark"] .pa-issue { color: var(--pa-gold); }
 article.md-content__inner:has(> nav.md-tags) > .pa-issue { order: 0 !important; }
+
+/* Library excerpts reuse the post body: never show the issue eyebrow there
+   (the excerpt heading is stripped by the plugin only while it matches the
+   frontmatter title; the eyebrow is a body element) */
+.md-post--excerpt .pa-issue { display: none; }
+.md-post--excerpt .md-post__content > h1 { display: none; }

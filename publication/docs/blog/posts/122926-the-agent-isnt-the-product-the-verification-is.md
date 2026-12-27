@@ -1,6 +1,7 @@
 ---
 date: 2026-12-29
-title: "The agent isn't the product. The verification is. — P01"
+title: "The agent isn't the product. The verification is."
+slug: the-agent-isnt-the-product-the-verification-is--p01
 tags: [agents, verification, production, featured]
 author: "Fabricio Q"
 description: >-
@@ -12,9 +13,9 @@ draft: false
 ---
 
 
-<div class="pa-issue">Issue P01</div>
-
 # The agent isn't the product. The verification is.
+
+<div class="pa-issue">Issue P01</div>
 
 ![A plumb line hanging still beside a half-built wall, a gold weight at its tip just above a thin baseline](../../assets/images/blog/122926/R01S1.png)
 
