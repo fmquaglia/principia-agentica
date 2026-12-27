@@ -811,7 +811,10 @@ article.md-content__inner:has(> nav.md-tags) > p:has(+ h2) {
   .md-content__inner:has(> .md-post--excerpt) > .md-pagination {
     grid-column: 1 / -1;
   }
-  /* compact cards: thumbnail on top, then meta, title, snippet, action */
+  /* compact cards: image on top (16:9), then meta, title, blurb, action.
+     Image-first keeps every row top-aligned regardless of title length
+     (standard card grid order); the title clamps to 3 lines with a
+     min-height so the blurbs start at the same y across a row. */
   .md-post--excerpt:not(:first-of-type) {
     padding-top: 1rem;
     margin-bottom: 0;
@@ -821,31 +824,23 @@ article.md-content__inner:has(> nav.md-tags) > p:has(+ h2) {
   .md-post--excerpt:not(:first-of-type) .md-post__content {
     display: contents;
   }
-  .md-post--excerpt:not(:first-of-type) .md-post__header {
-    order: 1;
-  }
-  .md-post--excerpt:not(:first-of-type) .md-post__content > h2 {
-    order: 2;
-    flex: 1 0 auto;
-    font-size: var(--pa-fs-h3);
-    line-height: 1.22;
-  }
   .md-post--excerpt:not(:first-of-type) .md-post__content > p:has(img) {
-    order: 3;
+    order: 1;
     display: block;
     margin: 0 0 0.9rem;
   }
-  .md-post--excerpt:not(:first-of-type) .md-post__content img {
-    display: block;
-    width: 100%;
-    max-width: none !important;
-    float: none !important;
-    height: auto;
-    aspect-ratio: 16 / 9;
-    object-fit: cover;
-    margin: 0 !important;
-    border: 1px solid var(--pa-rule);
-    border-radius: 10px;
+  .md-post--excerpt:not(:first-of-type) .md-post__header {
+    order: 2;
+  }
+  .md-post--excerpt:not(:first-of-type) .md-post__content > h2 {
+    order: 3;
+    font-size: var(--pa-fs-h3);
+    line-height: 1.22;
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    min-height: calc(1.22 * 3 * var(--pa-fs-h3));
   }
   .md-post--excerpt:not(:first-of-type) .md-post__content > p:not(:nth-of-type(2)):not(:has(img)) {
     display: none;
@@ -859,6 +854,24 @@ article.md-content__inner:has(> nav.md-tags) > p:has(+ h2) {
     font-size: var(--pa-fs-xs);
     line-height: 1.55;
     color: var(--md-default-fg-color--light);
+  }
+  /* blurb: plain text (no inline links competing with the card CTA) */
+  .md-post--excerpt:not(:first-of-type) .md-post__content > p:nth-of-type(2) a {
+    color: inherit;
+    text-decoration: none;
+    pointer-events: none;
+  }
+  .md-post--excerpt:not(:first-of-type) .md-post__content img {
+    display: block;
+    width: 100%;
+    max-width: none !important;
+    float: none !important;
+    height: auto;
+    aspect-ratio: 16 / 9;
+    object-fit: cover;
+    margin: 0 !important;
+    border: 1px solid var(--pa-rule);
+    border-radius: 10px;
   }
   .md-post--excerpt:not(:first-of-type) .md-post__action {
     order: 5;
