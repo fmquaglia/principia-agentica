@@ -311,6 +311,7 @@ def main():
     cand_blob = "\n".join(cand_lines)
 
     plan_system = (
+        "Be concise in your reasoning; the answer is short JSON. "
         "You are the editorial planner for Principia Agéntica, a weekly publication about the "
         "architecture, governance and verification of AI agents (audience: builders in "
         "production + small marketing-agency owners). You pick a weekly thesis and its anchors."
@@ -326,7 +327,7 @@ def main():
         '"dives": [{"heading": "...", "items": [<index numbers>]}], "links": [<index numbers>]}\n\n'
         "CANDIDATES:\n" + cand_blob
     )
-    plan_raw = llm(plan_system, plan_user, max_tokens=4000, temperature=0.5)
+    plan_raw = llm(plan_system, plan_user, max_tokens=16000, temperature=0.5)
     try:
         plan = extract_json(plan_raw)
     except ValueError:
@@ -371,6 +372,7 @@ def main():
 
     voice = (ROOT / "writer_prompt.md").read_text(encoding="utf-8")
     write_system = (
+        "Be efficient in your reasoning; write the answer directly. "
         "You are the writer of Principia Agéntica. Follow the style guide below exactly. "
         "Write only from the supplied items; never invent numbers, benchmarks or quotes."
     )
@@ -386,7 +388,7 @@ def main():
         '"markdown": "<full body markdown starting with the H1, following the structure in the guide>"}\n'
         "In markdown, use real source URLs for every link and end each deep dive with **The caveat:**."
     )
-    draft_raw = llm(write_system, write_user, max_tokens=14000, temperature=0.6)
+    draft_raw = llm(write_system, write_user, max_tokens=50000, temperature=0.6)
     try:
         draft = extract_json(draft_raw)
     except ValueError:
