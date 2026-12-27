@@ -766,3 +766,76 @@ article.md-content__inner:has(> nav.md-tags) > p:has(+ h2) {
 }
 
 /* Standfirst: uses the lead token (line-height set with the rule above) */
+
+/* ============================================================
+   Library (blog index): the newest post is a spotlight; the
+   rest are compact cards in two columns (desktop).
+   ============================================================ */
+.md-content__inner > .md-post--excerpt {
+  border-top: 1px solid var(--pa-rule);
+  padding-top: 1.4rem;
+  margin-bottom: 1.4rem;
+}
+.md-post--excerpt .md-post__meta {
+  font-family: var(--pa-sans);
+  font-size: var(--pa-fs-2xs);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #6b7a8a;
+}
+.md-post--excerpt .md-post__content h2 {
+  margin: 0.1em 0 0.4em;
+}
+/* spotlight: newest post, large title */
+.md-post--excerpt:first-of-type .md-post__content h2 {
+  font-size: clamp(1.6rem, 1.25rem + 1.2vw, 2.1rem);
+  line-height: 1.15;
+}
+.md-post--excerpt .md-post__action {
+  font-family: var(--pa-sans);
+  font-size: var(--pa-fs-2xs);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+@media screen and (min-width: 60em) {
+  .md-content__inner:has(> .md-post--excerpt) {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    column-gap: 2.4rem;
+    row-gap: 1.6rem;
+    align-items: start;
+  }
+  .md-content__inner:has(> .md-post--excerpt) > header,
+  .md-content__inner:has(> .md-post--excerpt) > .md-post--excerpt:first-of-type,
+  .md-content__inner:has(> .md-post--excerpt) > .md-pagination {
+    grid-column: 1 / -1;
+  }
+  /* compact cards */
+  .md-post--excerpt:not(:first-of-type) {
+    padding-top: 1rem;
+    margin-bottom: 0;
+  }
+  .md-post--excerpt:not(:first-of-type) .md-post__content h2 {
+    font-size: var(--pa-fs-h3);
+    line-height: 1.22;
+  }
+  .md-post--excerpt:not(:first-of-type) .md-post__content > p:not(:nth-of-type(2)) {
+    display: none;
+  }
+  .md-post--excerpt:not(:first-of-type) .md-post__content > p:nth-of-type(2) {
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    font-size: var(--pa-fs-xs);
+    line-height: 1.55;
+    color: var(--md-default-fg-color--light);
+  }
+}
+[data-md-color-scheme="pa_dark"] .md-content__inner > .md-post--excerpt {
+  border-top-color: #1c3a5e;
+}
+[data-md-color-scheme="pa_dark"] .md-post--excerpt .md-post__meta {
+  color: #8fa3b8;
+}

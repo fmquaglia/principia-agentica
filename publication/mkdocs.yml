@@ -53,6 +53,7 @@ extra_css:
 extra_javascript:
   - javascripts/mermaid.mjs
   - javascripts/search-focus.js
+  - javascripts/footer-year.js
 markdown_extensions:
   - admonition
   - attr_list
