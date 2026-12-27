@@ -1045,3 +1045,73 @@ article.md-content__inner:has(> nav.md-tags) > p:has(+ h2) {
 @media (max-width: 60em) {
   .pa-cols { grid-template-columns: 1fr; }
 }
+
+/* ============================================================
+   Article sidebar: three zones — back link, compact meta,
+   contents. Room between them and a gold marker for the active
+   section (Material toggles --passed / --active on scroll).
+   ============================================================ */
+.md-sidebar--post .md-post__back { margin-bottom: 2rem; }
+.md-sidebar--post .md-nav__title.md-nav__container,
+.md-sidebar--post .md-nav__title.md-nav__container .md-nav__link {
+  font-family: var(--pa-sans);
+  font-size: var(--pa-fs-2xs);
+  font-weight: 500;
+  letter-spacing: 0;
+  text-transform: none;
+  color: #6b7a8a;
+}
+.md-sidebar--post .md-nav__title.md-nav__container .md-nav__link:hover { color: var(--md-typeset-color); }
+
+/* metadata: label gone, small + muted, hairline below the block */
+.md-sidebar--post .md-post__title { display: none; }
+.md-sidebar--post .md-post__meta {
+  margin: 0;
+  padding-bottom: 1.5rem;
+  border-bottom: 1px solid var(--pa-rule);
+}
+.md-sidebar--post .md-post__meta .md-nav__link {
+  font-size: var(--pa-fs-2xs);
+  color: #6b7a8a;
+}
+.md-sidebar--post .md-post__meta svg { width: 0.9rem; height: 0.9rem; }
+.md-sidebar--post .md-post__meta .md-nav__item { margin-block: 0.15rem; }
+
+/* table of contents: gold label, roomier items, gold active marker */
+.md-sidebar--post .md-nav--secondary > .md-nav__title {
+  color: var(--pa-gold-deep);
+  margin-bottom: 0.4rem;
+}
+.md-sidebar--post .md-nav--secondary .md-nav__item { margin-block: 0.3rem; }
+.md-sidebar--post .md-nav--secondary .md-nav__link {
+  font-size: var(--pa-fs-2xs);
+  line-height: 1.35;
+  border-left: 2px solid transparent;
+  padding-left: 0.55rem;
+  margin-left: -0.1rem;
+  transition: border-color 0.15s ease, color 0.15s ease;
+}
+.md-sidebar--post .md-nav--secondary .md-nav__link--passed { color: #6b7a8a; }
+.md-sidebar--post .md-nav--secondary .md-nav__link--active {
+  border-left-color: var(--pa-gold);
+  color: var(--md-typeset-color);
+}
+[data-md-color-scheme="pa_dark"] .md-sidebar--post .md-post__meta { border-bottom-color: #1c3a5e; }
+[data-md-color-scheme="pa_dark"] .md-sidebar--post .md-post__meta .md-nav__link,
+[data-md-color-scheme="pa_dark"] .md-sidebar--post .md-nav__title.md-nav__container .md-nav__link,
+[data-md-color-scheme="pa_dark"] .md-sidebar--post .md-nav--secondary .md-nav__link--passed { color: #8fa3b8; }
+[data-md-color-scheme="pa_dark"] .md-sidebar--post .md-nav--secondary > .md-nav__title { color: var(--pa-gold); }
+
+/* issue eyebrow above the article title (replaces the '— P01' suffix) */
+.pa-issue {
+  display: block;
+  font-family: var(--pa-sans);
+  text-transform: uppercase;
+  letter-spacing: 0.13em;
+  font-size: var(--pa-fs-2xs);
+  font-weight: 600;
+  color: var(--pa-gold-deep);
+  margin-bottom: 0.3rem;
+}
+[data-md-color-scheme="pa_dark"] .pa-issue { color: var(--pa-gold); }
+article.md-content__inner:has(> nav.md-tags) > .pa-issue { order: 0 !important; }

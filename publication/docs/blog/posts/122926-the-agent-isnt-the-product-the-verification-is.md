@@ -12,7 +12,9 @@ draft: false
 ---
 
 
-# The agent isn't the product. The verification is. — P01
+<div class="pa-issue">Issue P01</div>
+
+# The agent isn't the product. The verification is.
 
 ![A plumb line hanging still beside a half-built wall, a gold weight at its tip just above a thin baseline](../../assets/images/blog/122926/R01S1.png)
 
