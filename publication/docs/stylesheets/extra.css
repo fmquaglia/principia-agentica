@@ -521,7 +521,8 @@ input[id^="__palette"]:focus-visible + label {
    ============================================================ */
 @media screen and (min-width: 76.25em) {
   .md-header {
-    position: relative;
+    position: sticky;
+    top: 0;
   }
   /* so the absolute children anchor to .md-header (full width) */
   .md-header__inner {
@@ -848,6 +849,12 @@ article.md-content__inner:has(> nav.md-tags) > p:has(+ h2) {
 .md-content__inner {
   animation: pa-rise 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
+@media screen and (min-width: 76.25em) {
+  /* search popover hugs the collapsed nav bar too */
+  #__search:checked ~ .md-header.md-header--scrolled .md-search {
+    top: 56px;
+  }
+}
 @media (prefers-reduced-motion: reduce) {
   .md-content__inner { animation: none; }
 }
@@ -1121,3 +1128,43 @@ article.md-content__inner:has(> nav.md-tags) > .pa-issue { order: 0 !important; 
    frontmatter title; the eyebrow is a body element) */
 .md-post--excerpt .pa-issue { display: none; }
 .md-post--excerpt .md-post__content > h1 { display: none; }
+
+/* ============================================================
+   Sticky header: the nav row sticks to the top; the masthead
+   (brand + gold rule) scrolls away and collapses (class toggled
+   by javascripts/sticky-header.js once the page has scrolled).
+   ============================================================ */
+@media screen and (min-width: 76.25em) {
+  .md-header__inner {
+    transition: height 0.22s ease, opacity 0.18s ease;
+  }
+  .md-header--scrolled .md-header__inner {
+    height: 0;
+    box-shadow: none;
+  }
+  .md-header--scrolled .md-header__inner > .md-logo,
+  .md-header--scrolled .md-header__inner > .md-header__title {
+    display: none;
+  }
+  .md-header--scrolled .md-tabs {
+    box-shadow: inset 0 -2px 0 0 var(--pa-gold);
+  }
+  .md-header--scrolled .md-search,
+  .md-header--scrolled .md-header__option,
+  .md-header--scrolled .md-header__inner > label.md-header__button[for="__search"] {
+    top: 0;
+  }
+  .md-header--scrolled .md-search,
+  .md-header--scrolled .md-header__option,
+  .md-header--scrolled .md-header__inner > label.md-header__button[for="__search"] {
+    transition: top 0.22s ease;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .md-header__inner,
+  .md-header--scrolled .md-search,
+  .md-header--scrolled .md-header__option,
+  .md-header--scrolled .md-header__inner > label.md-header__button[for="__search"] {
+    transition: none;
+  }
+}
