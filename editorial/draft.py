@@ -252,6 +252,32 @@ def slugify(text):
     return text.strip("-")[:80]
 
 
+POSTS_DIR = ROOT.parent / "publication" / "docs" / "blog" / "posts"
+
+
+def previous_promise(target):
+    """The 'Next week' teaser of the latest published post before `target`."""
+    if not POSTS_DIR.is_dir():
+        return ""
+    best = None
+    for path in sorted(POSTS_DIR.glob("*.md")):
+        text = path.read_text(encoding="utf-8")
+        m = re.search(r"^date:\s*['\"]?(\d{4}-\d{2}-\d{2})", text, re.M)
+        if not m:
+            continue
+        d = date.fromisoformat(m.group(1))
+        if d >= target:
+            continue
+        t = re.search(r"^\*Next week[^\n]*\*$", text, re.M)
+        teaser = t.group(0).strip("*").strip() if t else ""
+        if best is None or d > best[0]:
+            best = (d, teaser, path.name)
+    if not best:
+        return ""
+    log(f"previous issue: {best[2]} -> {best[1][:140]}")
+    return best[1]
+
+
 def send_telegram(text):
     if not (TG_TOKEN and TG_CHAT):
         log("telegram: not configured, skipping")
@@ -349,15 +375,28 @@ def main():
         "architecture, governance and verification of AI agents (audience: builders in "
         "production + small marketing-agency owners). You pick a weekly thesis and its anchors."
     )
+    prev_promise = previous_promise(target)
+    promise_block = ""
+    if prev_promise:
+        promise_block = (
+            "PREVIOUS ISSUE PROMISE — the last issue closed with this 'Next week' line:\n"
+            f'"{prev_promise}"\n'
+            "Decide whether this week's candidates can honour that promise. If they can, build the "
+            "issue around it and set follows_previous true. If not (the news does not support it, or "
+            "another theme is clearly stronger), set follows_previous false and give a one-line "
+            "divert_reason.\n\n"
+        )
     plan_user = (
         "From the candidate news items below, pick this week's issue plan.\n"
-        "Rules: exactly one theme word/claim (a contrarian reframe, not a topic), 3-4 deep dives "
+        + promise_block
+        + "Rules: exactly one theme word/claim (a contrarian reframe, not a topic), 3-4 deep dives "
         "(each clusters 1-3 related items) and 4-6 items for the short 'AI News This Week' links "
         "list. Do not reuse an item in two groups. Prefer items that support the thesis; overflow "
         "items (not selected elsewhere) are fair game.\n"
         "Return ONLY a JSON object with this shape (no prose):\n"
         '{"theme": "...", "title": "<a full thesis sentence>", '
-        '"dives": [{"heading": "...", "items": [<index numbers>]}], "links": [<index numbers>]}\n\n'
+        '"dives": [{"heading": "...", "items": [<index numbers>]}], "links": [<index numbers>], '
+        '"follows_previous": true|false, "divert_reason": "<one line, only if false>"}\n\n'
         "CANDIDATES:\n" + cand_blob
     )
     plan_raw = llm(plan_system, plan_user, max_tokens=16000, temperature=0.5)
@@ -409,10 +448,28 @@ def main():
         "You are the writer of Principia Agéntica. Follow the style guide below exactly. "
         "Write only from the supplied items; never invent numbers, benchmarks or quotes."
     )
+    follows = bool(plan.get("follows_previous"))
+    divert = str(plan.get("divert_reason") or "").strip()
+    continuity = ""
+    if prev_promise:
+        if follows:
+            continuity = (
+                f'\n\nCONTINUITY: the last issue closed with the teaser "{prev_promise}". '
+                "This issue DELIVERS on that promise — say so naturally (for example in the opening "
+                "or the Summary: 'Last week I promised...'), and keep the thread.\n"
+            )
+        else:
+            continuity = (
+                f'\n\nCONTINUITY: the last issue closed with the teaser "{prev_promise}". '
+                f"This issue DIVERGES from it ({divert or 'the week had stronger material'}). "
+                "Do not pretend otherwise: acknowledge it briefly only if it reads naturally; "
+                "otherwise ignore it.\n"
+            )
+    log(f"promise follows_previous={follows}" + (f" (divert: {divert[:100]})" if not follows and divert else ""))
     write_user = (
         voice
-        + f"\n\nISSUE NUMBER: P{next_issue:02d}\n"
-        f"THESIS (theme): {theme}\n"
+        + f"\n\nISSUE NUMBER: P{next_issue:02d}\n" + continuity
+        + f"THESIS (theme): {theme}\n"
         f"WORKING TITLE: {title}\n\n"
         "MATERIAL (selected by the planner; use these as the anchors and links):\n"
         + material
