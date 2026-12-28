@@ -272,6 +272,10 @@ def send_telegram(text):
 # ---------------------------------------------------------------------- main
 
 def main():
+    if os.environ.get("TELEGRAM_TEST", "").strip().lower() in ("1", "true", "yes"):
+        ok = send_telegram("✅ Principia Agéntica — editorial Telegram test (the daily draft job can reach this chat).")
+        log("telegram test sent" if ok else "telegram test FAILED")
+        return 0 if ok else 1
     if not NOTION_TOKEN:
         raise SystemExit("NOTION_TOKEN is not set")
     today = datetime.now(timezone.utc).date()

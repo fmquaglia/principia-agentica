@@ -11,6 +11,10 @@ on:
         description: "Draft even if this week's issue already exists"
         type: boolean
         default: false
+      telegram_test:
+        description: "Only send a Telegram test message (no draft)"
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -37,4 +41,5 @@ jobs:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
           FORCE: ${{ inputs.force }}
+          TELEGRAM_TEST: ${{ inputs.telegram_test }}
         run: python editorial/draft.py
