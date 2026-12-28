@@ -1,0 +1,76 @@
+name: Editorial publish (approved drafts)
+
+on:
+  schedule:
+    # Daily 09:30 UTC — right after the 09:00 draft job.
+    - cron: "30 9 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: editorial-publish
+  cancel-in-progress: false
+
+jobs:
+  approved:
+    runs-on: ubuntu-latest
+    env:
+      DEPLOY_ENABLED: ${{ secrets.SSHPASS != '' }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install mkdocs deps
+        run: pip install -r requirements.txt
+
+      - name: Write approved drafts to the repo
+        id: drafts
+        env:
+          NOTION_TOKEN: ${{ secrets.NOTION_TOKEN }}
+        run: |
+          python editorial/publish_approved.py
+          if [ -n "$(git status --porcelain)" ]; then
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Commit via PR and merge (branch protection requires a PR)
+        if: steps.drafts.outputs.changed == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          BR="editorial/approved-$(date -u +%Y%m%d-%H%M%S)"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -b "$BR"
+          git add publication/docs/blog/posts
+          git commit -m "content: approved editorial drafts"
+          git push origin "$BR"
+          PR=$(gh pr create --base master --head "$BR" --title "content: approved editorial drafts" --body "Automated: drafts approved in PA Posts. The post stays hidden until its date (draft_if_future_date).")
+          echo "PR: $PR"
+          gh pr merge "$BR" --merge --delete-branch
+
+      - name: Build site
+        if: steps.drafts.outputs.changed == 'true'
+        working-directory: publication
+        run: mkdocs build
+
+      - name: Deploy (scp)
+        if: steps.drafts.outputs.changed == 'true' && env.DEPLOY_ENABLED == 'true'
+        working-directory: publication
+        env:
+          SSH_USER: ${{ secrets.SSH_USER }}
+          SITE_HOST: ${{ secrets.SITE_HOST }}
+          SITE_PATH: ${{ secrets.SITE_PATH }}
+          SSHPASS: ${{ secrets.SSHPASS }}
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq sshpass
+          sshpass -e scp -o StrictHostKeyChecking=no -r site/* "$SSH_USER@$SITE_HOST:$SITE_PATH"
