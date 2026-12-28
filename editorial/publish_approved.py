@@ -20,7 +20,56 @@ import json
 import os
 import re
 import sys
+import urllib.request
 from datetime import date, datetime
+
+import urllib.parse
+
+IMG_RE = re.compile(r"!\[([^\]]*)\]\((https?://[^)\s]+)\)")
+EXT_BY_CTYPE = {
+    "image/png": "png", "image/jpeg": "jpg", "image/jpg": "jpg", "image/webp": "webp",
+    "image/gif": "gif", "image/svg+xml": "svg", "image/avif": "avif",
+}
+
+
+def _fetch_image(url):
+    req = urllib.request.Request(url, headers={"User-Agent": "principia-agentica-editorial/1.0"})
+    with urllib.request.urlopen(req, timeout=90) as resp:
+        data = resp.read()
+        ctype = (resp.headers.get("Content-Type") or "").split(";")[0].strip().lower()
+    if len(data) > 25 * 1024 * 1024:
+        raise RuntimeError("image too large")
+    ext = EXT_BY_CTYPE.get(ctype)
+    if not ext:
+        path = urllib.parse.urlparse(url).path
+        ext = (os.path.splitext(path)[1].lstrip(".") or "png").lower()
+    return data, (ext if ext in ("png","jpg","jpeg","webp","gif","svg","avif") else "png")
+
+
+def download_images(md, d, issue_tag):
+    """Download http(s) images referenced in md into the repo assets and rewrite
+    the references to repo-relative paths. Notion file URLs are pre-signed and
+    expire, so they cannot stay in the committed post."""
+    folder = d.strftime("%m%d%y")
+    dest_dir = POSTS_DIR.parent.parent / "assets" / "images" / "blog" / folder
+    dest_dir.mkdir(parents=True, exist_ok=True)
+    n = [0]
+
+    def repl(m):
+        alt, url = m.group(1), m.group(2)
+        n[0] += 1
+        try:
+            data, ext = _fetch_image(url)
+            name = f"{issue_tag.lower()}-{n[0]}.{ext}"
+            (dest_dir / name).write_bytes(data)
+            log(f"image {name} ({len(data)//1024} KB) <- {alt[:40]}")
+            return f"![{alt}](../../assets/images/blog/{folder}/{name})"
+        except Exception as e:  # keep going; report the failure
+            log(f"image download FAILED ({url[:80]}): {e}")
+            return m.group(0)
+
+    return IMG_RE.sub(repl, md)
+
 
 # Reuse the HTTP/Notion helpers from the draft job
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -133,6 +182,7 @@ def main():
         slug_prop = D.ptext(p.get("Slug"))
         slug = slugify(slug_prop or title)
         md = inject_issue(md, issue_tag)
+        md = download_images(md, d, issue_tag)
         desc = description_of(md)
         fm = [
             "---",

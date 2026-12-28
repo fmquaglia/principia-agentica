@@ -50,7 +50,7 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git checkout -b "$BR"
-          git add publication/docs/blog/posts
+          git add publication/docs/blog/posts publication/docs/assets/images/blog
           git commit -m "content: approved editorial drafts"
           git push origin "$BR"
           PR=$(gh pr create --base master --head "$BR" --title "content: approved editorial drafts" --body "Automated: drafts approved in PA Posts. The post stays hidden until its date (draft_if_future_date).")
