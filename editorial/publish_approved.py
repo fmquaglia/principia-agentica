@@ -26,6 +26,7 @@ from datetime import date, datetime
 import urllib.parse
 
 IMG_RE = re.compile(r"!\[([^\]]*)\]\((https?://[^)\s]+)\)")
+IMG_TAG_RE = re.compile(r'<image\s+source="(https?://[^"]+)"[^>]*/?>')
 EXT_BY_CTYPE = {
     "image/png": "png", "image/jpeg": "jpg", "image/jpg": "jpg", "image/webp": "webp",
     "image/gif": "gif", "image/svg+xml": "svg", "image/avif": "avif",
@@ -68,7 +69,22 @@ def download_images(md, d, issue_tag):
             log(f"image download FAILED ({url[:80]}): {e}")
             return m.group(0)
 
-    return IMG_RE.sub(repl, md)
+    md = IMG_RE.sub(repl, md)
+
+    def repl_tag(m):
+        url = m.group(1)
+        n[0] += 1
+        try:
+            data, ext = _fetch_image(url)
+            name = f"{issue_tag.lower()}-{n[0]}.{ext}"
+            (dest_dir / name).write_bytes(data)
+            log(f"image {name} ({len(data)//1024} KB) <- <image tag>")
+            return f"![Figure {n[0]}](../../assets/images/blog/{folder}/{name})"
+        except Exception as e:
+            log(f"image tag download FAILED ({url[:80]}): {e}")
+            return m.group(0)
+
+    return IMG_TAG_RE.sub(repl_tag, md)
 
 
 # Reuse the HTTP/Notion helpers from the draft job
