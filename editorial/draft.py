@@ -105,6 +105,29 @@ def query_all(data_source_id, page_size=100):
     return out
 
 
+def poll_async(task, tries=40):
+    """Poll a Notion async_task until it succeeds or fails."""
+    url = task.get("status_url")
+    tid = task.get("id")
+    for _ in range(tries):
+        time.sleep(int(task.get("poll_after_seconds") or 2))
+        if url:
+            t = _http("GET", url, headers={
+                "Authorization": f"Bearer {NOTION_TOKEN}",
+                "Notion-Version": NOTION_VERSION,
+            })
+        else:
+            t = notion("GET", f"/async_tasks/{tid}")
+        st = t.get("status")
+        if st == "succeeded":
+            res = t.get("result")
+            return res if isinstance(res, dict) else {}
+        if st == "failed":
+            raise RuntimeError(f"notion async task failed: {json.dumps(t.get('error'))[:400]}")
+        task = t
+    raise RuntimeError("notion async task timed out")
+
+
 # ----------------------------------------------------------------- Notion helpers
 
 def ptext(prop):
@@ -417,19 +440,12 @@ def main():
     issue_tag = f"P{next_issue:02d}"
     row_title = f"{final_title} — {issue_tag}"
 
-    # create the PA Posts row (Draft) with the markdown in the body as a code block
-    chunks = [markdown[i:i + 1800] for i in range(0, len(markdown), 1800)]
-    children = [
-        {"object": "block", "type": "paragraph", "paragraph": {"rich_text": [
-            {"type": "text", "text": {"content": (
-                f"Automated draft ({issue_tag}) — review, edit and mark Status=Approved when ready. "
-                f"Theme: {theme}")}}
-        ]}},
-        {"object": "block", "type": "code", "code": {
-            "language": "markdown",
-            "rich_text": [{"type": "text", "text": {"content": c}} for c in chunks],
-        }},
-    ]
+    # create the PA Posts row (Draft) with the draft as NATIVE Notion blocks,
+    # via the markdown (Notion-flavored Markdown v2) create parameter
+    md_doc = (
+        f"Automated draft ({issue_tag}) — review, edit and mark Status=Approved when ready. "
+        f"Theme: {theme}\n\n" + markdown
+    )
     props = {
         "Title": {"title": [{"text": {"content": row_title}}]},
         "Type": {"select": {"name": "Weekly Article"}},
@@ -444,8 +460,12 @@ def main():
     page = notion("POST", "/pages", {
         "parent": {"type": "data_source_id", "data_source_id": POSTS_DS},
         "properties": props,
-        "children": children,
+        "markdown_version": "v2",
+        "markdown": md_doc,
+        "allow_async": True,
     })
+    if page.get("object") == "async_task":
+        page = poll_async(page)
     url = page.get("url") or f"https://www.notion.so/{page.get('id', '').replace('-', '')}"
 
     log(f"draft created: {row_title} ({target.isoformat()}) -> {url}")
