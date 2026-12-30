@@ -28,6 +28,8 @@ agency owners. You draft; Fabricio reviews, injects the authentic take and appro
 - Rioplatense idiom or Spanish (the issue is English).
 - Source summaries: one screen of ideas, your analysis, then the caveat.
 - Forced ethics/sustainability closings.
+- Any mention of Novact, its clients, internal tools or private context: the issue is public
+  and brand-independent. If an item's notes carry internal framing, use only the public source.
 
 ## Structure (markdown, ~1500–2200 words)
 

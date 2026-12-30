@@ -163,6 +163,17 @@ def pnum(prop):
     return (prop or {}).get("number")
 
 
+INTERNAL_RE = re.compile(r"\bnovact\b", re.I)
+
+
+def strip_internal(text):
+    """Drop sentences naming internal-only context (a public post never carries it)."""
+    if not text or not INTERNAL_RE.search(text):
+        return text
+    parts = re.split(r"(?<=[.!?])\s+|\n+", text)
+    return " ".join(x for x in parts if not INTERNAL_RE.search(x)).strip()
+
+
 def spark_from_page(page):
     p = page.get("properties", {})
     captured = (p.get("Date Captured") or {}).get("created_time") or page.get("created_time")
@@ -170,8 +181,8 @@ def spark_from_page(page):
         "id": page["id"],
         "name": ptext(p.get("Name")),
         "url": (p.get("Source URL") or {}).get("url") or "",
-        "summary": ptext(p.get("Summary")),
-        "why": ptext(p.get("Why it matters")),
+        "summary": strip_internal(ptext(p.get("Summary"))),
+        "why": strip_internal(ptext(p.get("Why it matters"))),
         "audience": pselect(p.get("Audience")),
         "tags": pmulti(p.get("Tags")),
         "status": pstatus(p.get("Status")),
@@ -489,6 +500,12 @@ def main():
     markdown = str(draft.get("markdown") or "").strip()
     if not markdown:
         raise RuntimeError("writer returned empty markdown")
+    leaked = sum(len(INTERNAL_RE.findall(x)) for x in (markdown, final_title, standfirst))
+    if leaked:
+        markdown = strip_internal(markdown)
+        final_title = strip_internal(final_title)
+        standfirst = strip_internal(standfirst)
+        log(f"WARN stripped {leaked} internal-name mention(s) from writer output")
 
     # normalise body: H1 + italic standfirst if missing
     if not markdown.lstrip().startswith("#"):
